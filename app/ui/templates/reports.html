@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Reports — Curriculoom{% endblock %}
+{% block header %}Reports{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="/dumps">Dumps</a><span class="sep">/</span>Reports</div>
+<h1>Circulatable reports</h1>
+<p class="page-sub">
+  Render a snapshot's validation results — or the diff between two snapshots —
+  to a self-contained Markdown or PDF file you can hand to someone who does not
+  run this tool. A report is a pure projection of the archive: building one
+  never changes a snapshot, a verdict, or an acknowledgement.
+</p>
+
+<form class="report-form" method="post" action="/reports">
+  <fieldset>
+    <legend>What</legend>
+    <label>Report
+      <select name="kind" id="report-kind">
+        {% for k in kinds %}
+        <option value="{{ k }}"{% if k == "checks" %} selected{% endif %}>
+          {% if k == "checks" %}Checks — one snapshot's findings{% elif k == "diff" %}Diff — changes between two snapshots{% else %}{{ k }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="hint">With <strong>Diff</strong>, leaving the course list empty
+      builds a whole-programme report: a programme summary covering every
+      course in scope, then one section per changed course.</p>
+
+    <label>Snapshot A
+      <select name="snapshot_a" required
+              hx-get="/reports/snapshot-b-options" hx-trigger="change"
+              hx-target="#report-b" hx-swap="outerHTML"
+              hx-include="[name='snapshot_b']" hx-sync="this:replace">
+        <option value="">— pick a snapshot —</option>
+        {% for o in options %}
+        <option value="{{ o.snapshot_id }}">{{ o.programme }} · {{ o.year }} · {{ o.when }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    {% with b_options = options %}{% include "_snapshot_b.html" %}{% endwith %}
+
+    {% with course_options = [], selected_courses = [] %}
+    {% include "_courses_field.html" %}
+    {% endwith %}
+  </fieldset>
+
+  <fieldset>
+    <legend>Rules</legend>
+    <div class="checkgrid">
+      {% for r in rules %}
+      <label class="check"><input type="checkbox" name="rules" value="{{ r }}"{% if r in default_rules %} checked{% endif %}> {{ r }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Include verdicts</legend>
+    <div class="checkgrid">
+      {% for v in verdicts %}
+      <label class="check"><input type="checkbox" name="include_verdicts" value="{{ v }}" checked> {{ v }}</label>
+      {% endfor %}
+    </div>
+    <label class="check"><input type="checkbox" name="hide_acknowledged"> Hide findings that are already acknowledged</label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Output</legend>
+    <label>Page size
+      <select name="page_size">
+        {% for p in page_sizes %}
+        <option value="{{ p }}"{% if p == "a3-landscape" %} selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Format
+      <select name="format">
+        {% for f in formats %}
+        <option value="{{ f }}"{% if f == "md" %} selected{% endif %}>{{ f | upper }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <p class="hint">PDF needs the <code>typst</code> binary in the image; if it is
+      absent the job fails with a clear message and Markdown always works.</p>
+  </fieldset>
+
+  <button type="submit" class="primary">Build report</button>
+</form>
+
+<h2>Recent reports</h2>
+{% if reports %}
+<table class="report-list">
+  <thead><tr><th>Report</th><th>Started</th><th>Status</th><th>Files</th></tr></thead>
+  <tbody>
+    {% for j in reports %}
+    <tr class="tone-{{ j.status }}">
+      <td><a href="/jobs/{{ j.id }}">{{ j.title }}</a></td>
+      <td>{{ j.created_at | ts }}</td>
+      <td>{{ j.status }}{% if j.error %} — {{ j.error }}{% endif %}</td>
+      <td>
+        {% if j.status == "done" and j.results %}
+          {% for f in j.results %}
+          <a href="/reports/{{ j.id }}/{{ f }}">{{ f }}</a>{% if not loop.last %} · {% endif %}
+          {% endfor %}
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No reports yet. Build one above.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('reports.js') }}" defer></script>
+{% endblock %}

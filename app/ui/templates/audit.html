@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Audit — Curriculoom{% endblock %}
+{% block header %}Audit log{% endblock %}
+
+{% block content %}
+<h1>Audit log</h1>
+<p class="page-sub">Append-only record of every snapshot and validation run — newest first.</p>
+
+{% if events %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>When</th><th>Event</th><th>Account</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td class="nowrap muted">{{ e.ts | ts }}</td>
+        <td><span class="chip {{ e.event | event_tone }}">{{ e.event }}</span></td>
+        <td>{% if (e.source_user or {}).get('name') %}{{ e.source_user.name }}<br>
+              <span class="faint">{{ e.source_user.email }}</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+        <td class="muted"><code>{{ e.detail | compact_json | truncate(140) }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty"><p>The audit log is empty.</p></div>
+</div>
+{% endif %}
+{% endblock %}

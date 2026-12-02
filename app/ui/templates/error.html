@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Not found — Curriculoom{% endblock %}
+{% block header %}Not found{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="empty">
+    {% if message %}
+    <h2>{{ heading or 'Cannot show this snapshot' }}</h2>
+    <p>{{ message }}</p>
+    {% else %}
+    <p>Could not find <b>{{ what }}</b> in the archive.</p>
+    {% endif %}
+    <a class="btn secondary" href="/dumps">Back to dumps</a>
+  </div>
+</div>
+{% endblock %}

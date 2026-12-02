@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Dumps — Curriculoom{% endblock %}
+{% block header %}Dumps{% endblock %}
+
+{% block content %}
+<h1>Dumps</h1>
+<p class="page-sub">Every dump is a timestamped, auditable snapshot of one programme — its model and validation results. Snapshots are kept <b>forever</b>; nothing here prunes or overwrites them.</p>
+{% if rows %}
+<div class="form-row compare-bar">
+  <a class="btn secondary" href="/dumps/export.zip">Export all snapshots (.zip)</a>
+  <a class="btn secondary" href="/compare">Compare two snapshots</a>
+  <span class="hint self-center">Compare any two snapshots (e.g. two academic years of one programme) course by course. The archive is permanent — nothing is ever pruned.</span>
+</div>
+{% endif %}
+
+{% if rows %}
+{% if n_programmes > 1 %}<p class="page-sub">{{ rows | length }} dumps across {{ n_programmes }} programmes.</p>{% endif %}
+{% for g in groups %}
+<section class="mt">
+  <h2 class="group-head">{{ g.programme }} <span class="faint">({{ g.rows | length }})</span></h2>
+  {% for r in g.rows if r.not_run %}{% with not_run = r.not_run, snapshot_id = r.id %}{% include "_not_run_notice.html" %}{% endwith %}{% endfor %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>When</th><th>Status</th><th class="num">Records</th>
+           <th class="num">Errors</th><th>Who</th><th>Report</th><th>Export</th></tr>
+      </thead>
+      <tbody>
+        {% for r in g.rows %}
+        <tr>
+          {% if r.unsupported %}
+          <td class="nowrap"><code>{{ r.id }}</code>{% if r.demo %} {% include "_demo_badge.html" %}{% endif %}<br>
+              <span class="faint">{{ r.when | ts }}</span></td>
+          <td colspan="6"><span class="chip na">{{ r.status }}</span>
+              <span class="faint">{% if r.status == 'unreadable' %}its model.json is truncated or corrupt{% else %}this snapshot cannot be read by this build{% endif %}</span></td>
+        </tr>
+        {% else %}
+          <td class="nowrap"><a href="/dumps/{{ r.id }}"><code>{{ r.id }}</code></a>{% if r.demo %} {% include "_demo_badge.html" %}{% endif %}<br>
+              <span class="faint">{{ r.when | ts }}</span></td>
+          <td><span class="chip {{ r.status | dump_tone }}">{{ r.status }}</span>{% if r.scope %} <span class="chip na scope-chip" title="Scope-narrowed capture">{{ r.scope }}</span>{% endif %}</td>
+          <td class="num">{{ r.counts['records'] or '—' }}</td>
+          <td class="num">{{ r.errors or '' }}</td>
+          <td>{{ r.who }}</td>
+          <td>{% if r.has_validation %}<a href="/dumps/{{ r.id }}/validation">validation</a>{% else %}<span class="faint">—</span>{% endif %}</td>
+          <td class="nowrap"><a href="/dumps/{{ r.id }}/export.zip">.zip</a></td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<div class="card">
+  <div class="empty">
+    <p>No snapshots in the archive yet. <a href="/snapshot/new">Create a snapshot</a>.</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

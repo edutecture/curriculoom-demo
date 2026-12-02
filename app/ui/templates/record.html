@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{{ record.name }} — Curriculoom{% endblock %}
+{% block header %}{{ record.name }}{% endblock %}
+
+{% block content %}
+<div class="crumbs">
+  <a href="/dumps">Dumps</a><span class="sep">/</span>
+  <a href="/dumps/{{ dump_id }}"><code>{{ dump_id }}</code></a><span class="sep">/</span>
+  {% if parent_course %}
+    <a href="{{ record_url(dump_id, "course", parent_course.id) }}">{{ parent_course.name }}</a><span class="sep">/</span>
+  {% endif %}
+  {{ record.name }}
+</div>
+
+<h1>{{ record.name }}</h1>
+<p class="page-sub">
+  <span class="tag kind-{{ kind }}">{{ kind }}</span>
+  <span class="muted">record #{{ record.id }} · last updated {{ record.changed_at | epoch }}{% if record.archived %} · archived{% endif %}</span>
+  {% if demo %}{% include "_demo_badge.html" %}{% endif %}
+</p>
+
+{% if missing %}
+<div class="card card-fail">
+  <h2>Required fields missing</h2>
+  <p class="m0">{{ missing | length }} required field{{ 's' if missing | length != 1 }} without a value:
+    {% for m in missing %}<code>{{ m }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+</div>
+{% endif %}
+
+{% if assessments %}
+<div class="card">
+  <h2>Assessments at a glance</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Assessment</th><th class="num">Weight&nbsp;%</th><th>Implementation</th><th>Purpose</th>
+            <th>Mandatory</th><th>Re-sit</th><th>Min&nbsp;grade</th><th class="num">Goals</th></tr>
+      </thead>
+      <tbody>
+        {% for a in assessments %}
+        <tr>
+          <td><a href="{{ record_url(dump_id, "assessment", a.id) }}">{{ a.name }}</a></td>
+          <td class="num">{{ a.weight }}</td>
+          <td>{{ a.implementation }}</td>
+          <td>{{ a.purpose }}</td>
+          <td>{{ a.mandatory }}</td>
+          <td>{{ a.resit }}</td>
+          <td>{{ a.min_grade }}</td>
+          <td class="num">{{ a.n_goals }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Details <span class="faint nocaps">(model order)</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="w34">Detail</th><th>Value</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          {% if row.kind == 'section' %}
+            <tr class="section-head"><td colspan="2">{{ row.name }}</td></tr>
+          {% else %}
+            <tr class="{{ 'row-flagged' if row.missing }}">
+              <td>
+                {{ row.name }}
+                {% if row.required %}<span class="faint" title="required">*</span>{% endif %}
+                {% if row.tooltip %}
+                  <span class="tip" tabindex="0">
+                    <span class="tip-icon">?</span>
+                    <span class="pop">{{ row.tooltip }}</span>
+                  </span>
+                {% endif %}
+                <br><span class="faint"><code>{{ row.field_key }}</code> · {{ row.type }}</span>
+              </td>
+              <td>
+                {% if row.missing %}
+                  <span class="chip fail">required — empty</span>
+                {% elif row.kind == 'empty' %}
+                  <span class="faint">—</span>
+                {% elif row.kind == 'goals' %}
+                  <div class="goal-chips">
+                    {% for g in row.chips %}<span class="goal-chip">{{ g }}</span>{% endfor %}
+                  </div>
+                {% elif row.kind == 'doc' %}
+                  <div class="prose">{{ row.text }}</div>
+                {% else %}
+                  {{ row.text }}
+                {% endif %}
+              </td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}One detail, every course — Curriculoom{% endblock %}
+{% block header %}One detail, every course{% endblock %}
+
+{% block content %}
+{% macro diff_cell(tokens, truncated, clamped) %}
+  {%- if tokens -%}
+    <div class="fv-clamp">
+    {%- for t in tokens -%}
+      {%- if t.op == 'del' -%}<del class="w-del">{{ t.text }}</del>
+      {%- elif t.op == 'ins' -%}<ins class="w-ins">{{ t.text }}</ins>
+      {%- else -%}{{ t.text }}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if clamped %}<span class="fv-cut" title="Only the first {{ max_words }} words of this value are shown and compared.">… truncated</span>{% endif -%}
+    {%- if truncated %} <span class="diff-trunc" title="Too long to mark word by word — the row highlight still shows that it changed.">not marked word by word</span>{% endif -%}
+    </div>
+  {%- else -%}<span class="faint">—</span>
+  {%- endif -%}
+{% endmacro %}
+
+<h1>One detail, every course</h1>
+<p class="page-sub">The transpose of a course page: pick a detail and read what every course in an academic year says for it. Optionally set a second year beside it — courses are matched by <code>course_code</code>, and changes are marked word by word.</p>
+
+<div class="card">
+  <form method="get" action="/fields/values" class="fv-form">
+    <label>Detail
+      <select name="field">
+        {% if not fields %}<option value="">— no details —</option>{% endif %}
+        {% for f in fields %}
+        <option value="{{ f.field_key }}" {{ 'selected' if f.field_key == selected_field }}>{{ f.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Academic year
+      <select name="ay">
+        {% for y in years %}
+        <option value="{{ y.param }}" {{ 'selected' if y.param == selected_ay }}>{{ y.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Compare with
+      <select name="vs">
+        <option value="">— no comparison —</option>
+        {% for y in years %}{% if y.param != selected_ay %}
+        <option value="{{ y.param }}" {{ 'selected' if y.param == vs }}>{{ y.label }}</option>
+        {% endif %}{% endfor %}
+      </select>
+    </label>
+    <button class="btn" type="submit">Show</button>
+  </form>
+</div>
+
+{% if rows %}
+<p class="page-sub">
+  <strong>{{ field_label or selected_field }}</strong> · {{ rows | length }} course{{ '' if rows | length == 1 else 's' }}
+  {% if compare %} · comparing <code>{{ a.label }}</code> → <code>{{ b.label }}</code> · {{ changed_count }} changed{% endif %}
+  {% if clamped_any %} · long values truncated to {{ max_words }} words{% endif %}
+</p>
+
+<div class="table-wrap">
+  <table class="fv-table">
+    <thead>
+      <tr>
+        <th class="w16">Course</th>
+        {% if compare %}
+        <th>{{ a.label }}</th>
+        <th>{{ b.label }}</th>
+        {% else %}
+        <th>{{ selected_ay_label }}</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="{{ 'row-changed' if r.changed }}">
+        <td>
+          <a href="/courses/{{ r.code | pathseg }}"><code>{{ r.code }}</code></a>
+          <div class="faint">{{ r.name }}</div>
+          <div class="faint">{{ r.programme }}</div>
+          {% if compare and not r.a_present %}<span class="chip">new this year</span>{% endif %}
+          {% if compare and not r.b_present %}<span class="chip">gone</span>{% endif %}
+        </td>
+        {% if compare %}
+        <td class="diff-old">{{ diff_cell(r.a_tokens, r.diff_truncated, r.a_clamped) }}</td>
+        <td class="diff-new">{{ diff_cell(r.b_tokens, r.diff_truncated, r.b_clamped) }}</td>
+        {% else %}
+        <td>{% if r.b_value %}<div class="fv-clamp">{{ r.b_value }}{% if r.b_clamped %}<span class="fv-cut" title="Only the first {{ max_words }} words are shown.">… truncated</span>{% endif %}</div>{% else %}<span class="faint">—</span>{% endif %}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <p>Nothing to show — no snapshot carries a course detail for this selection.</p>
+    <a class="btn" href="/dumps">Snapshots</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

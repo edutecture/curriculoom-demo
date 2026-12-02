@@ -1,0 +1,133 @@
+<div class="chipbar" id="report-filters">
+  <a hx-get="/dumps/{{ dump_id }}/validation" hx-target="#report" hx-push-url="true"
+     href="/dumps/{{ dump_id }}/validation">
+    <span class="chip accent {{ 'selected' if not status_filter }}">all
+      <span class="count">{{ report.summary.findings or 0 }}</span></span>
+  </a>
+  {% for s in ('fail', 'error', 'warn', 'manual', 'pass', 'na') %}
+    {% if report.summary.get(s) %}
+      <a hx-get="/dumps/{{ dump_id }}/validation?status={{ s }}" hx-target="#report" hx-push-url="true"
+         href="/dumps/{{ dump_id }}/validation?status={{ s }}">
+        <span class="chip {{ s }} {{ 'selected' if status_filter == s }}">{{ s }}
+          <span class="count">{{ report.summary.get(s) }}</span></span>
+      </a>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% if report and report.copy_all %}
+<div class="form-row mb14">
+  <button class="btn secondary" type="button" data-copy="copy-all-messages">Copy all messages</button>
+  <span class="hint copy-status"></span>
+</div>
+<textarea id="copy-all-messages" class="is-hidden" aria-hidden="true">{{ report.copy_all }}</textarea>
+{% endif %}
+
+{% with not_run = report.rules_not_run %}{% include "_not_run_notice.html" %}{% endwith %}
+{% if scope_note %}<div class="flash scope-note" role="status">{{ scope_note }}. Courses outside this scope are not covered.</div>{% endif %}
+
+{% if not report.rules %}
+  <div class="card"><div class="empty">
+    {% if status_filter %}
+      <p>No <b>{{ status_filter }}</b> findings — pick another filter.</p>
+    {% elif not report.rules_selected_now %}
+      <p>No checks are selected (see <code>CURRICULOOM_RULES</code>), so nothing is shown. Nothing was validated.</p>
+    {% elif report.rules_not_run %}
+      <p>None of the selected checks have been run for this snapshot.</p>
+    {% else %}
+      <p>No findings to show.</p>
+    {% endif %}
+  </div></div>
+{% endif %}
+
+{% for rule in report.rules %}
+{% set gid = rule.group or 'reviewer' %}
+{% if loop.first or gid != (loop.previtem.group or 'reviewer') %}
+  <h2 class="group-head">{{ RULE_GROUPS.get(gid, RULE_GROUPS['reviewer']) }}</h2>
+{% endif %}
+<div class="card rule-card">
+  <div class="rule-head">
+    <span class="chip {{ rule.status }}">{{ rule.status }}</span>
+    <h3>{{ rule.id }} — {{ rule.title }}</h3>
+    {% if rule.checklist %}<span class="ref">{{ rule.checklist }}</span>{% endif %}
+  </div>
+  {% if rule.description %}<p class="rule-desc">{{ rule.description }}</p>{% endif %}
+  {% if rule.findings %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Status</th><th>Scope</th><th>Message</th><th>Evidence</th>
+        <th title="Mark OK despite the automatic verdict — remembered for this academic year and every later snapshot">OK?</th>
+        <th title="Was this finding acknowledged in the previous academic year?">Prev&nbsp;yr</th></tr></thead>
+      <tbody>
+        {% for f in rule.findings %}
+        <tr class="{{ 'excluded-row' if f.excluded }}">
+          <td><span class="chip {{ f.status }}">{{ f.status }}</span></td>
+          <td class="nowrap">
+            {% if f.record_id %}
+              <a href="{{ record_url(dump_id, f.record_kind, f.record_id) }}">{{ f.scope_name }}</a>
+            {% else %}
+              {{ f.scope_name }}
+            {% endif %}
+            <br><span class="faint">{{ f.scope }}</span>
+          </td>
+          <td>
+            {{ f.message }}
+            {% if f.copy_text %}
+            <div class="mt8">
+              <button class="btn small secondary" type="button"
+                      data-copy="copy-{{ rule.id }}-{{ loop.index }}">Copy</button>
+              <span class="hint copy-status"></span>
+            </div>
+            <textarea id="copy-{{ rule.id }}-{{ loop.index }}" class="is-hidden"
+                      aria-hidden="true">{{ f.copy_text }}</textarea>
+            {% endif %}
+          </td>
+          <td>
+            {% if f.evidence_rows %}
+              <details class="evidence">
+                <summary>{{ f.evidence_rows | length }} value{{ 's' if f.evidence_rows | length != 1 }}</summary>
+                <dl>
+                  {% for e in f.evidence_rows %}
+                    <dt>{{ e.key }}</dt>
+                    <dd>{% if e.kind == 'json' %}<pre>{{ e.text }}</pre>{% else %}{{ e.text }}{% endif %}</dd>
+                  {% endfor %}
+                </dl>
+              </details>
+            {% else %}<span class="faint">—</span>{% endif %}
+          </td>
+          <td class="excl-cell">
+            {% if f.can_exclude %}
+            <form method="post" action="/dumps/{{ dump_id }}/overrides" class="excl-form">
+              <input type="hidden" name="rule_id" value="{{ f.rule_id }}">
+              <input type="hidden" name="course_code" value="{{ f.course_code }}">
+              <input type="hidden" name="finding_key" value="{{ f.finding_key }}">
+              <input type="hidden" name="active" value="{{ '0' if f.excluded else '1' }}">
+              <input type="hidden" name="next" value="{{ back_url }}">
+              <label class="excl" title="Mark OK despite the {{ f.status }} verdict">
+                <input type="checkbox" {{ 'checked' if f.excluded }} data-autosubmit> OK
+              </label>
+              <input class="excl-note" type="text" name="note" value="{{ f.note }}" maxlength="300" placeholder="why (optional)" aria-label="Why this is OK (optional)"{{ '' if f.excluded else ' data-no-enter-submit' }}>
+              {% if f.excluded %}<button class="btn small secondary" type="submit" name="save_note" value="1">Save note</button>{% endif %}
+            </form>
+            {% elif f.course_codes is defined and f.course_codes|length > 1 %}
+            <span class="faint" title="shared by {{ f.course_codes|join(', ') }}: acknowledge it on each course's page">
+              {%- if f.acknowledged_for -%}
+              OK for {{ f.acknowledged_for|length }} of {{ f.course_codes|length }} courses ({{ f.acknowledged_for|join(', ') }})
+              {%- else %}—{% endif -%}
+            </span>
+            {% else %}<span class="faint" title="acknowledge this from the course page">—</span>{% endif %}
+          </td>
+          <td class="nowrap">
+            {% if f.prev_excluded %}<span class="chip manual" title="acknowledged last year">Yes</span>
+            {% else %}<span class="faint">N/A</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted m0">No findings for this rule.</p>
+  {% endif %}
+</div>
+{% endfor %}

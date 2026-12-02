@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Dump progress — Curriculoom{% endblock %}
+{% block header %}{{ job.title }}{% endblock %}
+
+{% block content %}
+<div class="crumbs"><a href="/dumps">Dumps</a><span class="sep">/</span>{{ job.title }}</div>
+<h1>{{ job.title }}</h1>
+<p class="page-sub">Started {{ job.created_at | ts }} — this page updates itself every second while the job runs.</p>
+
+{% include "_job_pane.html" %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('job.js') }}" defer></script>
+{% endblock %}

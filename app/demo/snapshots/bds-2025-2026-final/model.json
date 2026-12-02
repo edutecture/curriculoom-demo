@@ -1,0 +1,1218 @@
+{
+  "schema_version": 1,
+  "vocabulary": "en/3",
+  "dump_id": "bds-2025-2026-final",
+  "built_at": "2026-01-19T10:03:21+00:00",
+  "programme": {
+    "id": "2000",
+    "name": "Bachelor in Demo Sciences",
+    "curricula": [
+      "90521"
+    ]
+  },
+  "programme_outline": {
+    "2000": {
+      "id": "2000",
+      "name": "Bachelor in Demo Sciences",
+      "parent": null,
+      "kind": "programme",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 0,
+      "ancestors": [],
+      "year": null,
+      "semester": null,
+      "block": null
+    },
+    "3101": {
+      "id": "3101",
+      "name": "Introduction to Demo Sciences",
+      "parent": "2000",
+      "kind": "course",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 1,
+      "ancestors": [
+        "2000"
+      ],
+      "year": "Year 1",
+      "semester": "Semester 1",
+      "block": "Block 1"
+    },
+    "2201": {
+      "id": "2201",
+      "name": "Exam (Introduction)",
+      "parent": "3101",
+      "kind": "assessment",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 2,
+      "ancestors": [
+        "3101",
+        "2000"
+      ],
+      "year": null,
+      "semester": null,
+      "block": null
+    },
+    "2202": {
+      "id": "2202",
+      "name": "Quiz series",
+      "parent": "3101",
+      "kind": "assessment",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 3,
+      "ancestors": [
+        "3101",
+        "2000"
+      ],
+      "year": null,
+      "semester": null,
+      "block": null
+    },
+    "3102": {
+      "id": "3102",
+      "name": "Academic Skills",
+      "parent": "2000",
+      "kind": "course",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 4,
+      "ancestors": [
+        "2000"
+      ],
+      "year": "Year 1",
+      "semester": "Semester 1",
+      "block": "Block 1"
+    },
+    "2203": {
+      "id": "2203",
+      "name": "Source log",
+      "parent": "3102",
+      "kind": "assessment",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 5,
+      "ancestors": [
+        "3102",
+        "2000"
+      ],
+      "year": null,
+      "semester": null,
+      "block": null
+    },
+    "2204": {
+      "id": "2204",
+      "name": "Short essay",
+      "parent": "3102",
+      "kind": "assessment",
+      "archived": false,
+      "visible": true,
+      "is_repeat": false,
+      "copied_from": null,
+      "preceded_by": null,
+      "ordering": 6,
+      "ancestors": [
+        "3102",
+        "2000"
+      ],
+      "year": null,
+      "semester": null,
+      "block": null
+    }
+  },
+  "courses": {
+    "3101": {
+      "id": "3101",
+      "name": "Introduction to Demo Sciences",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Introduction to Demo Sciences"
+        },
+        "section_header": {
+          "field_id": "41117",
+          "name": "Assessment part",
+          "type": "section",
+          "value": null
+        },
+        "course_code": {
+          "field_id": "41007",
+          "name": "Catalogue code",
+          "type": "short-text",
+          "value": "BDS-101"
+        },
+        "teaching_block": {
+          "field_id": "41091",
+          "name": "Teaching block",
+          "type": "option-list",
+          "value": [
+            "950"
+          ],
+          "labels": [
+            "Block 1"
+          ]
+        },
+        "course_credits": {
+          "field_id": "41064",
+          "name": "Study credits",
+          "type": "numeric",
+          "value": "6"
+        },
+        "course_goals": {
+          "field_id": "41102",
+          "name": "Goals and their ILO ties",
+          "type": "goal-link",
+          "value": [
+            "98001",
+            "98002"
+          ],
+          "goal_ids": [
+            "98001",
+            "98002"
+          ]
+        },
+        "coordinators": {
+          "field_id": "41023",
+          "name": "Responsible staff",
+          "type": "short-text",
+          "value": [
+            "p201"
+          ]
+        },
+        "lecturers": {
+          "field_id": "41058",
+          "name": "Teaching staff",
+          "type": "short-text",
+          "value": [
+            "p211",
+            "p221"
+          ]
+        },
+        "workload_description": {
+          "field_id": "41140",
+          "name": "Study-time notes",
+          "type": "long-text",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Total workload 150 hours."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contact hours 48; self-study and assessment preparation 102."
+                  }
+                ]
+              }
+            ]
+          },
+          "exists": true,
+          "body_ref": "doc:3101:41140",
+          "text_fetched": true
+        },
+        "session_overview": {
+          "field_id": "41153",
+          "name": "Weekly outline",
+          "type": "long-text",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 1: orientation to introduction to demo sciences and how the course works."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 2: describe the core vocabulary of the demo sciences."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 3: recognise the main subfields."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Final session: integration, questions and preparation for the assessments. Readings are announced on the learning platform."
+                  }
+                ]
+              }
+            ]
+          },
+          "exists": true,
+          "body_ref": "doc:3101:41153",
+          "text_fetched": true
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    },
+    "3102": {
+      "id": "3102",
+      "name": "Academic Skills",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Academic Skills"
+        },
+        "section_header": {
+          "field_id": "41117",
+          "name": "Assessment part",
+          "type": "section",
+          "value": null
+        },
+        "course_code": {
+          "field_id": "41007",
+          "name": "Catalogue code",
+          "type": "short-text",
+          "value": "BDS-102"
+        },
+        "teaching_block": {
+          "field_id": "41091",
+          "name": "Teaching block",
+          "type": "option-list",
+          "value": [
+            "950"
+          ],
+          "labels": [
+            "Block 1"
+          ]
+        },
+        "course_credits": {
+          "field_id": "41064",
+          "name": "Study credits",
+          "type": "numeric",
+          "value": "6"
+        },
+        "course_goals": {
+          "field_id": "41102",
+          "name": "Goals and their ILO ties",
+          "type": "goal-link",
+          "value": [
+            "98003",
+            "98004"
+          ],
+          "goal_ids": [
+            "98003",
+            "98004"
+          ]
+        },
+        "coordinators": {
+          "field_id": "41023",
+          "name": "Responsible staff",
+          "type": "short-text",
+          "value": [
+            "p202"
+          ]
+        },
+        "lecturers": {
+          "field_id": "41058",
+          "name": "Teaching staff",
+          "type": "short-text",
+          "value": [
+            "p212",
+            "p222"
+          ]
+        },
+        "workload_description": {
+          "field_id": "41140",
+          "name": "Study-time notes",
+          "type": "long-text",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Total workload 150 hours."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Contact hours 48; self-study and assessment preparation 102."
+                  }
+                ]
+              }
+            ]
+          },
+          "exists": true,
+          "body_ref": "doc:3102:41140",
+          "text_fetched": true
+        },
+        "session_overview": {
+          "field_id": "41153",
+          "name": "Weekly outline",
+          "type": "long-text",
+          "value": {
+            "type": "doc",
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 1: orientation to academic skills and how the course works."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 2: search and cite scholarly sources."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Session 3: structure a short academic text."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Final session: integration, questions and preparation for the assessments. Readings are announced on the learning platform."
+                  }
+                ]
+              },
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "The guest lecture takes place on 12 March in Room B1.12; the review session is on 14-03-2026."
+                  }
+                ]
+              }
+            ]
+          },
+          "exists": true,
+          "body_ref": "doc:3102:41153",
+          "text_fetched": true
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    }
+  },
+  "assessments": {
+    "2201": {
+      "id": "2201",
+      "name": "Exam (Introduction)",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Exam (Introduction)"
+        },
+        "assessment_weight_percent": {
+          "field_id": "41231",
+          "name": "Share of final mark (%)",
+          "type": "numeric",
+          "value": "70"
+        },
+        "assessment_implementation": {
+          "field_id": "41206",
+          "name": "Individual or group",
+          "type": "option-list",
+          "value": [
+            "951"
+          ],
+          "labels": [
+            "Individual"
+          ]
+        },
+        "examination_form": {
+          "field_id": "41178",
+          "name": "Examination form",
+          "type": "option-list",
+          "value": [
+            "952"
+          ],
+          "labels": [
+            "Sit-down exam"
+          ]
+        },
+        "assessment_purpose": {
+          "field_id": "41189",
+          "name": "Purpose of assessment",
+          "type": "option-list",
+          "value": [
+            "953"
+          ],
+          "labels": [
+            "Summative"
+          ]
+        },
+        "minimum_grade": {
+          "field_id": "41262",
+          "name": "Pass threshold",
+          "type": "option-list",
+          "value": [
+            "954"
+          ],
+          "labels": [
+            "Does not apply"
+          ]
+        },
+        "mandatory_for_final_grade": {
+          "field_id": "41247",
+          "name": "Required for the result",
+          "type": "option-list",
+          "value": [
+            "955"
+          ],
+          "labels": [
+            "Yes"
+          ]
+        },
+        "resit_opportunity": {
+          "field_id": "41285",
+          "name": "Second attempt offered",
+          "type": "option-list",
+          "value": [
+            "955"
+          ],
+          "labels": [
+            "Yes"
+          ]
+        },
+        "goals_covered": {
+          "field_id": "41310",
+          "name": "Goals covered",
+          "type": "goal-link",
+          "value": [
+            "98001"
+          ],
+          "goal_ids": [
+            "98001"
+          ]
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    },
+    "2202": {
+      "id": "2202",
+      "name": "Quiz series",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Quiz series"
+        },
+        "assessment_weight_percent": {
+          "field_id": "41231",
+          "name": "Share of final mark (%)",
+          "type": "numeric",
+          "value": "25"
+        },
+        "assessment_implementation": {
+          "field_id": "41206",
+          "name": "Individual or group",
+          "type": "option-list",
+          "value": [
+            "951"
+          ],
+          "labels": [
+            "Individual"
+          ]
+        },
+        "examination_form": {
+          "field_id": "41178",
+          "name": "Examination form",
+          "type": "option-list",
+          "value": [
+            "956"
+          ],
+          "labels": [
+            "Practical task"
+          ]
+        },
+        "assessment_purpose": {
+          "field_id": "41189",
+          "name": "Purpose of assessment",
+          "type": "option-list",
+          "value": [
+            "953"
+          ],
+          "labels": [
+            "Summative"
+          ]
+        },
+        "minimum_grade": {
+          "field_id": "41262",
+          "name": "Pass threshold",
+          "type": "option-list",
+          "value": [
+            "954"
+          ],
+          "labels": [
+            "Does not apply"
+          ]
+        },
+        "mandatory_for_final_grade": {
+          "field_id": "41247",
+          "name": "Required for the result",
+          "type": "option-list",
+          "value": [
+            "955"
+          ],
+          "labels": [
+            "Yes"
+          ]
+        },
+        "resit_opportunity": {
+          "field_id": "41285",
+          "name": "Second attempt offered",
+          "type": "option-list",
+          "value": [
+            "957"
+          ],
+          "labels": [
+            "No"
+          ]
+        },
+        "goals_covered": {
+          "field_id": "41310",
+          "name": "Goals covered",
+          "type": "goal-link",
+          "value": [
+            "98001"
+          ],
+          "goal_ids": [
+            "98001"
+          ]
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    },
+    "2203": {
+      "id": "2203",
+      "name": "Source log",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Source log"
+        },
+        "assessment_weight_percent": {
+          "field_id": "41231",
+          "name": "Share of final mark (%)",
+          "type": "numeric",
+          "value": "30"
+        },
+        "assessment_implementation": {
+          "field_id": "41206",
+          "name": "Individual or group",
+          "type": "option-list",
+          "value": [
+            "951"
+          ],
+          "labels": [
+            "Individual"
+          ]
+        },
+        "examination_form": {
+          "field_id": "41178",
+          "name": "Examination form",
+          "type": "option-list",
+          "value": [
+            "956"
+          ],
+          "labels": [
+            "Practical task"
+          ]
+        },
+        "assessment_purpose": {
+          "field_id": "41189",
+          "name": "Purpose of assessment",
+          "type": "option-list",
+          "value": [
+            "953"
+          ],
+          "labels": [
+            "Summative"
+          ]
+        },
+        "minimum_grade": {
+          "field_id": "41262",
+          "name": "Pass threshold",
+          "type": "option-list",
+          "value": [
+            "954"
+          ],
+          "labels": [
+            "Does not apply"
+          ]
+        },
+        "mandatory_for_final_grade": {
+          "field_id": "41247",
+          "name": "Required for the result",
+          "type": "option-list",
+          "value": [
+            "955"
+          ],
+          "labels": [
+            "Yes"
+          ]
+        },
+        "resit_opportunity": {
+          "field_id": "41285",
+          "name": "Second attempt offered",
+          "type": "option-list",
+          "value": [
+            "957"
+          ],
+          "labels": [
+            "No"
+          ]
+        },
+        "goals_covered": {
+          "field_id": "41310",
+          "name": "Goals covered",
+          "type": "goal-link",
+          "value": [
+            "98003"
+          ],
+          "goal_ids": [
+            "98003"
+          ]
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    },
+    "2204": {
+      "id": "2204",
+      "name": "Short essay",
+      "changed_at": 1768817001,
+      "archived": false,
+      "visible": true,
+      "fields": {
+        "name": {
+          "field_id": "41019",
+          "name": "Title",
+          "type": "display-name",
+          "value": "Short essay"
+        },
+        "assessment_weight_percent": {
+          "field_id": "41231",
+          "name": "Share of final mark (%)",
+          "type": "numeric",
+          "value": "70"
+        },
+        "assessment_implementation": {
+          "field_id": "41206",
+          "name": "Individual or group",
+          "type": "option-list",
+          "value": [
+            "958"
+          ],
+          "labels": [
+            "Group"
+          ]
+        },
+        "examination_form": {
+          "field_id": "41178",
+          "name": "Examination form",
+          "type": "option-list",
+          "value": [
+            "956"
+          ],
+          "labels": [
+            "Practical task"
+          ]
+        },
+        "assessment_purpose": {
+          "field_id": "41189",
+          "name": "Purpose of assessment",
+          "type": "option-list",
+          "value": [
+            "953"
+          ],
+          "labels": [
+            "Summative"
+          ]
+        },
+        "minimum_grade": {
+          "field_id": "41262",
+          "name": "Pass threshold",
+          "type": "option-list",
+          "value": [
+            "954"
+          ],
+          "labels": [
+            "Does not apply"
+          ]
+        },
+        "mandatory_for_final_grade": {
+          "field_id": "41247",
+          "name": "Required for the result",
+          "type": "option-list",
+          "value": [
+            "955"
+          ],
+          "labels": [
+            "Yes"
+          ]
+        },
+        "resit_opportunity": {
+          "field_id": "41285",
+          "name": "Second attempt offered",
+          "type": "option-list",
+          "value": [
+            "957"
+          ],
+          "labels": [
+            "No"
+          ]
+        },
+        "goals_covered": {
+          "field_id": "41310",
+          "name": "Goals covered",
+          "type": "goal-link",
+          "value": [
+            "98003",
+            "98004"
+          ],
+          "goal_ids": [
+            "98003",
+            "98004"
+          ]
+        }
+      },
+      "hidden_field_ids": [],
+      "curriculum_ref": "90521"
+    }
+  },
+  "periods": {},
+  "others": {},
+  "field_catalogue": {
+    "41007": {
+      "id": "41007",
+      "name": "Catalogue code",
+      "field_key": "course_code",
+      "type": "short-text",
+      "rules": [],
+      "required": true,
+      "tooltip": "Unique short identifier used in the course catalogue",
+      "common_name": "Catalogue code",
+      "condition": null
+    },
+    "41019": {
+      "id": "41019",
+      "name": "Title",
+      "field_key": "name",
+      "type": "display-name",
+      "rules": [],
+      "required": true,
+      "tooltip": "",
+      "common_name": "Title",
+      "condition": null
+    },
+    "41023": {
+      "id": "41023",
+      "name": "Responsible staff",
+      "field_key": "coordinators",
+      "type": "short-text",
+      "rules": [],
+      "required": true,
+      "tooltip": "Who answers for the course as a whole",
+      "common_name": "Responsible staff",
+      "condition": null
+    },
+    "41058": {
+      "id": "41058",
+      "name": "Teaching staff",
+      "field_key": "lecturers",
+      "type": "short-text",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Teaching staff",
+      "condition": null
+    },
+    "41064": {
+      "id": "41064",
+      "name": "Study credits",
+      "field_key": "course_credits",
+      "type": "numeric",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Study credits",
+      "condition": null
+    },
+    "41091": {
+      "id": "41091",
+      "name": "Teaching block",
+      "field_key": "teaching_block",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Teaching block",
+      "condition": null
+    },
+    "41102": {
+      "id": "41102",
+      "name": "Goals and their ILO ties",
+      "field_key": "course_goals",
+      "type": "goal-link",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Goals and their ILO ties",
+      "condition": null
+    },
+    "41117": {
+      "id": "41117",
+      "name": "Assessment part",
+      "field_key": "section_header",
+      "type": "section",
+      "rules": [],
+      "required": true,
+      "tooltip": "",
+      "common_name": "Assessment part",
+      "condition": null
+    },
+    "41140": {
+      "id": "41140",
+      "name": "Study-time notes",
+      "field_key": "workload_description",
+      "type": "long-text",
+      "rules": [],
+      "required": true,
+      "tooltip": "Contact time plus self-study hours, adding up to the credits",
+      "common_name": "Study-time notes",
+      "condition": null
+    },
+    "41153": {
+      "id": "41153",
+      "name": "Weekly outline",
+      "field_key": "session_overview",
+      "type": "long-text",
+      "rules": [],
+      "required": false,
+      "tooltip": "Topics and readings by session; leave out dates and rooms",
+      "common_name": "Weekly outline",
+      "condition": null
+    },
+    "41178": {
+      "id": "41178",
+      "name": "Examination form",
+      "field_key": "examination_form",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Examination form",
+      "condition": null
+    },
+    "41189": {
+      "id": "41189",
+      "name": "Purpose of assessment",
+      "field_key": "assessment_purpose",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Purpose of assessment",
+      "condition": null
+    },
+    "41206": {
+      "id": "41206",
+      "name": "Individual or group",
+      "field_key": "assessment_implementation",
+      "type": "option-list",
+      "rules": [],
+      "required": true,
+      "tooltip": "Whether students work alone or together",
+      "common_name": "Individual or group",
+      "condition": null
+    },
+    "41231": {
+      "id": "41231",
+      "name": "Share of final mark (%)",
+      "field_key": "assessment_weight_percent",
+      "type": "numeric",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Share of final mark (%)",
+      "condition": null
+    },
+    "41247": {
+      "id": "41247",
+      "name": "Required for the result",
+      "field_key": "mandatory_for_final_grade",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Required for the result",
+      "condition": null
+    },
+    "41262": {
+      "id": "41262",
+      "name": "Pass threshold",
+      "field_key": "minimum_grade",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Pass threshold",
+      "condition": null
+    },
+    "41285": {
+      "id": "41285",
+      "name": "Second attempt offered",
+      "field_key": "resit_opportunity",
+      "type": "option-list",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Second attempt offered",
+      "condition": null
+    },
+    "41310": {
+      "id": "41310",
+      "name": "Goals covered",
+      "field_key": "goals_covered",
+      "type": "goal-link",
+      "rules": [],
+      "required": false,
+      "tooltip": "",
+      "common_name": "Goals covered",
+      "condition": null
+    }
+  },
+  "field_options": {
+    "950": {
+      "id": "950",
+      "label": "Block 1",
+      "in_use": true
+    },
+    "951": {
+      "id": "951",
+      "label": "Individual",
+      "in_use": true
+    },
+    "952": {
+      "id": "952",
+      "label": "Sit-down exam",
+      "in_use": true
+    },
+    "953": {
+      "id": "953",
+      "label": "Summative",
+      "in_use": true
+    },
+    "954": {
+      "id": "954",
+      "label": "Does not apply",
+      "in_use": true
+    },
+    "955": {
+      "id": "955",
+      "label": "Yes",
+      "in_use": true
+    },
+    "956": {
+      "id": "956",
+      "label": "Practical task",
+      "in_use": true
+    },
+    "957": {
+      "id": "957",
+      "label": "No",
+      "in_use": true
+    },
+    "958": {
+      "id": "958",
+      "label": "Group",
+      "in_use": true
+    }
+  },
+  "goals": {
+    "98001": {
+      "id": "98001",
+      "abbreviation": "BDS-101-G1",
+      "description": "Describe the core vocabulary of the demo sciences",
+      "description_main": "Describe the core vocabulary of the demo sciences",
+      "curriculum_ref": "90521",
+      "ilo_ids": [
+        "801"
+      ],
+      "referenced_by_ids": [],
+      "dangling_ref_ids": []
+    },
+    "98002": {
+      "id": "98002",
+      "abbreviation": "BDS-101-G2",
+      "description": "Recognise the main subfields",
+      "description_main": "Recognise the main subfields",
+      "curriculum_ref": "90521",
+      "ilo_ids": [
+        "801"
+      ],
+      "referenced_by_ids": [],
+      "dangling_ref_ids": []
+    },
+    "98003": {
+      "id": "98003",
+      "abbreviation": "BDS-102-G1",
+      "description": "Search and cite scholarly sources",
+      "description_main": "Search and cite scholarly sources",
+      "curriculum_ref": "90521",
+      "ilo_ids": [],
+      "referenced_by_ids": [],
+      "dangling_ref_ids": []
+    },
+    "98004": {
+      "id": "98004",
+      "abbreviation": "BDS-102-G2",
+      "description": "Structure a short academic text",
+      "description_main": "Structure a short academic text",
+      "curriculum_ref": "90521",
+      "ilo_ids": [
+        "802"
+      ],
+      "referenced_by_ids": [],
+      "dangling_ref_ids": []
+    },
+    "98005": {
+      "id": "98005",
+      "abbreviation": "BDS-LEGACY",
+      "description": "Legacy goal of a retired module",
+      "description_main": "Legacy goal of a retired module",
+      "curriculum_ref": "90521",
+      "ilo_ids": [
+        "801"
+      ],
+      "referenced_by_ids": [],
+      "dangling_ref_ids": []
+    }
+  },
+  "ilos": {
+    "801": {
+      "id": "801",
+      "abbreviation": "BILO-1",
+      "description": "Describe the core concepts of the demo sciences",
+      "curriculum_ref": "90521",
+      "goal_ids": [
+        "98001",
+        "98002",
+        "98005"
+      ]
+    },
+    "802": {
+      "id": "802",
+      "abbreviation": "BILO-2",
+      "description": "Apply basic scholarly skills",
+      "curriculum_ref": "90521",
+      "goal_ids": [
+        "98004"
+      ]
+    }
+  },
+  "curricula": {
+    "90521": {
+      "abbreviation": "BDS25",
+      "name": "Bachelor in Demo Sciences 2025-2026",
+      "description": "Bachelor in Demo Sciences"
+    }
+  },
+  "unresolved_refs": [],
+  "counts": {
+    "outline_rows": 7,
+    "courses": 2,
+    "assessments": 4,
+    "field_catalogue": 18,
+    "ilos": 2,
+    "goals": 5,
+    "unresolved_refs": 0
+  }
+}

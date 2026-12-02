@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ dump_id }} — Curriculoom{% endblock %}
+{% block header %}Dump {{ dump_id }}{% endblock %}
+
+{% macro node_label(n) %}
+  {% if n.linkable %}
+    <a href="{{ record_url(dump_id, n.kind, n.id) }}">{{ n.name }}</a>
+  {% else %}
+    <span>{{ n.name }}</span>
+  {% endif %}
+  <span class="tag kind-{{ n.kind }}">{{ n.kind }}</span>
+  {% for c in n.chips %}<span class="tag">{{ c }}</span>{% endfor %}
+  {% if n.archived %}<span class="tag">archived</span>{% endif %}
+  {% if n.repeat %}<span class="tag" title="repeat twin">repeat</span>{% endif %}
+  <span class="muted">#{{ n.id }}</span>
+{% endmacro %}
+
+{% macro outline_row(n, depth) %}
+  {% if n.children %}
+    <details {% if depth < 2 %}open{% endif %}>
+      <summary>{{ node_label(n) }}</summary>
+      {% for child in n.children %}{{ outline_row(child, depth + 1) }}{% endfor %}
+    </details>
+  {% else %}
+    <div class="leaf">{{ node_label(n) }}</div>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="crumbs"><a href="/dumps">Dumps</a><span class="sep">/</span><code>{{ dump_id }}</code></div>
+<h1>{{ (manifest.programme or {}).name or 'Dump' }}</h1>
+<p class="page-sub">Dump <code>{{ dump_id }}</code> · programme {{ manifest.programme_id }}{% if manifest.label %} · label “{{ manifest.label }}”{% endif %}{% if is_demo_manifest(manifest) %} · {% include "_demo_badge.html" %}{% endif %}</p>
+
+<div class="card-grid">
+  <div class="card">
+    <h2>Manifest</h2>
+    <dl class="kv">
+      <dt>Status</dt><dd><span class="chip {{ manifest.status | dump_tone }}">{{ manifest.status or '?' }}</span></dd>
+      <dt>Run by</dt>
+      <dd>{{ (manifest.source_user or {}).name or '—' }}
+        <span class="muted">&lt;{{ (manifest.source_user or {}).email or '?' }}&gt;</span></dd>
+      <dt>Scope</dt>
+      {% set scope = manifest.scope if manifest.scope is mapping else {} %}
+      <dd>{% if manifest.academic_year %}<span class="tag">{{ manifest.academic_year }}</span>{% endif %}{% if scope.semester or scope.block %}
+        {% for p in [scope.semester, scope.block] if p %}<span class="tag">{{ p }}</span>{% endfor %}
+        <span class="faint">— {{ (manifest.counts or {}).courses_in_scope }}/{{ (manifest.counts or {}).courses_overall }} courses</span>
+        {% else %}<span class="faint">whole academic year</span>{% endif %}
+        {% if scope.note %}<br><span class="faint">{{ scope.note }}</span>{% endif %}</dd>
+      <dt>Started</dt><dd>{{ manifest.started_at | ts }}</dd>
+      <dt>Finished</dt><dd>{{ manifest.finished_at | ts }}</dd>
+      <dt>Errors</dt>
+      <dd>{% if manifest.errors %}<span class="chip warn">{{ manifest.errors | length }}</span>{% else %}<span class="chip pass">none</span>{% endif %}</dd>
+      <dt>Curricula</dt>
+      <dd>{% for cid, c in curricula.items() %}{{ c.name or cid }} <span class="faint">(#{{ cid }})</span>{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd>
+    </dl>
+    {% with not_run = rules_not_run %}{% include "_not_run_notice.html" %}{% endwith %}
+    <div class="form-row mt">
+      {% if no_checks %}
+        <button class="btn" type="button" disabled>{{ 'Re-run validation' if has_validation else 'Run validation' }}</button>
+        <span class="muted">No checks are selected (CURRICULOOM_RULES=none), so there is nothing to run.</span>
+      {% else %}
+      <form method="post" action="/dumps/{{ dump_id }}/validate">
+        <button class="btn" type="submit">{{ 'Re-run validation' if has_validation else 'Run validation' }}</button>
+      </form>
+      {% endif %}
+      {% if has_validation %}<a class="btn secondary" href="/dumps/{{ dump_id }}/validation">Open report</a>{% endif %}
+      <a class="btn secondary" href="/dumps/{{ dump_id }}/export.zip" title="model.json + manifest, plus validation.json if checks have been run and raw source responses when the source stored any">Download .zip</a>
+      <a class="btn secondary" href="/dumps/{{ dump_id }}/assessments-per-ilo.csv" title="assessments per programme ILO, split by assessment purpose">Assessments per ILO (.csv)</a>
+      <a class="btn secondary" href="/dumps/{{ dump_id }}/ilo-coverage.csv" title="TRUE/FALSE grid of courses per programme ILO">ILO coverage (.csv)</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Counts</h2>
+    {% if model_counts %}
+      <div class="stat-row">
+        <div class="stat"><b>{{ model_counts.outline_rows or 0 }}</b><span>outline rows</span></div>
+        <div class="stat"><b>{{ model_counts.courses or 0 }}</b><span>courses</span></div>
+        <div class="stat"><b>{{ model_counts.assessments or 0 }}</b><span>assessments</span></div>
+        <div class="stat"><b>{{ model_counts.goals or 0 }}</b><span>course goals</span></div>
+        <div class="stat"><b>{{ model_counts.ilos or 0 }}</b><span>ILOs</span></div>
+        <div class="stat"><b>{{ model_counts.field_catalogue or 0 }}</b><span>details</span></div>
+        <div class="stat"><b>{{ model_counts.unresolved_refs or 0 }}</b><span>unresolved refs</span></div>
+      </div>
+    {% else %}
+      <div class="empty"><p>This snapshot has no <code>model.json</code>, so it cannot be inspected or checked. Snapshots are never modified; <a href="/snapshot/new">create a new snapshot</a> (or run <code>python -m app.cli snapshot</code>).</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt">
+  <h2>Programme outline</h2>
+  {% if outline %}
+    <div class="outline">
+      {% for n in outline %}{{ outline_row(n, 0) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty"><p>The outline renders from <code>model.json</code>, which is missing for this dump.</p></div>
+  {% endif %}
+</div>
+
+{% if manifest.errors %}
+<div class="card">
+  <h2>Errors during dump</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for e in manifest.errors %}
+      <tr><td class="num">{{ loop.index }}</td><td><code>{{ e | compact_json }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

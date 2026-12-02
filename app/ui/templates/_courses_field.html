@@ -1,0 +1,16 @@
+<label class="report-courses" id="report-courses">Only these courses <span class="hint">(optional — none selected = every course in scope)</span>
+  <select name="course_codes" multiple size="8"
+          hx-get="/reports/course-options"
+          hx-trigger="change[event.target.name='snapshot_a'] from:body, change[event.target.name='snapshot_b'] from:body, change[event.target.name='kind'] from:body"
+          hx-target="#report-courses" hx-swap="outerHTML"
+          hx-include="[name='snapshot_a'],[name='snapshot_b'],[name='kind'],[name='course_codes']"
+          hx-sync="this:replace">
+    {% if course_options %}
+    {% for c in course_options %}
+    <option value="{{ c.code }}"{% if c.code in selected_courses %} selected{% endif %}>{{ c.code }} — {{ c.name }}</option>
+    {% endfor %}
+    {% else %}
+    <option value="" disabled selected>pick a snapshot first</option>
+    {% endif %}
+  </select>
+</label>

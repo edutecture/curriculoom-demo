@@ -1,0 +1,265 @@
+{
+  "schema_version": 2,
+  "vocabulary": "en/3",
+  "dump_id": "20270101T000000Z__programme-1000__demo",
+  "tool_version": "0.0.7",
+  "run_at": "2027-01-01T00:01:00+00:00",
+  "programme": {
+    "id": "1000",
+    "name": "Demo Master Programme",
+    "curricula": [
+      "90412"
+    ]
+  },
+  "rules": [
+    {
+      "id": "R04",
+      "title": "Course ILOs connected to programme ILOs",
+      "checklist": "",
+      "group": "reviewer",
+      "order": 60,
+      "description": "Every course ILO referenced by a course must be connected to at least one programme ILO that still exists in the dump (goals[gid].ilo_ids resolving in the ILO table). Course ILOs with no connection, course ILOs with dangling ILO references and missing course ILOs fail per course ILO; a course with all its course ILOs connected to resolvable programme ILOs gets one summary pass finding, and a course that declares no course ILOs is marked not applicable.",
+      "status": "pass",
+      "counts": {
+        "pass": 3
+      },
+      "findings": [
+        {
+          "rule_id": "R04",
+          "status": "pass",
+          "scope": "course:1101",
+          "scope_name": "Foundations of Demo Studies",
+          "message": "all 2 course ILOs are connected to at least one programme ILO",
+          "evidence": {
+            "goals": {
+              "99001": [
+                "771"
+              ],
+              "99002": [
+                "771"
+              ]
+            },
+            "couplings": {
+              "A-1": [
+                "ILO-1"
+              ],
+              "A-2": [
+                "ILO-1"
+              ]
+            }
+          }
+        },
+        {
+          "rule_id": "R04",
+          "status": "pass",
+          "scope": "course:1102",
+          "scope_name": "Demo Research Methods",
+          "message": "the course ILO is connected to at least one programme ILO",
+          "evidence": {
+            "goals": {
+              "99003": [
+                "772"
+              ]
+            },
+            "couplings": {
+              "B-1": [
+                "ILO-2"
+              ]
+            }
+          }
+        },
+        {
+          "rule_id": "R04",
+          "status": "pass",
+          "scope": "course:1103",
+          "scope_name": "Demo Capstone Project",
+          "message": "the course ILO is connected to at least one programme ILO",
+          "evidence": {
+            "goals": {
+              "99001": [
+                "771"
+              ]
+            },
+            "couplings": {
+              "A-1": [
+                "ILO-1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "title": "Course goals are unique",
+      "checklist": "",
+      "group": "reviewer",
+      "order": 100,
+      "description": "Within the goals referenced by each course and across each curriculum, no two goals may share an abbreviation (case-insensitive) or an identical description (whitespace and letter case do not count). One warn per duplicate group; a single programme-scope pass when all goals are unique. Goals that no course references and that belong to a curriculum other than the snapshot's own are not compared.",
+      "status": "pass",
+      "counts": {
+        "pass": 1
+      },
+      "findings": [
+        {
+          "rule_id": "R05",
+          "status": "pass",
+          "scope": "programme",
+          "scope_name": "Demo Master Programme",
+          "message": "no two of the 3 goals compared share an abbreviation or a description within one curriculum (empty values are not compared)",
+          "evidence": {
+            "goals_checked": 3,
+            "goals_not_compared": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "R06",
+      "title": "Assessment weights sum to 100%",
+      "checklist": "",
+      "group": "reviewer",
+      "order": 110,
+      "description": "Per course, every assessment must have a weight (0 for one that does not count), and the weights should sum to 100 (tolerance 99.5-100.5). A missing weight, a deviating sum and a weight that is not a number from 0 to 100 are warned, with the per-assessment breakdown; a course without any assessment is flagged for manual review, and a course whose assessments all sit in its sub-courses is not applicable.",
+      "status": "pass",
+      "counts": {
+        "pass": 3
+      },
+      "findings": [
+        {
+          "rule_id": "R06",
+          "status": "pass",
+          "scope": "course:1101",
+          "scope_name": "Foundations of Demo Studies",
+          "message": "Assessment weights sum to 100%.",
+          "evidence": {
+            "weights": [
+              {
+                "assessment": "1201",
+                "name": "Written Exam (Foundations)",
+                "assessment_weight_percent": 55.0
+              },
+              {
+                "assessment": "1202",
+                "name": "Group Assignment (Foundations)",
+                "assessment_weight_percent": 45.0
+              }
+            ],
+            "no_weight": [],
+            "sum": 100.0,
+            "sum_ok": true
+          }
+        },
+        {
+          "rule_id": "R06",
+          "status": "pass",
+          "scope": "course:1102",
+          "scope_name": "Demo Research Methods",
+          "message": "Assessment weights sum to 100%.",
+          "evidence": {
+            "weights": [
+              {
+                "assessment": "1203",
+                "name": "Research Report (Methods)",
+                "assessment_weight_percent": 100.0
+              }
+            ],
+            "no_weight": [],
+            "sum": 100.0,
+            "sum_ok": true
+          }
+        },
+        {
+          "rule_id": "R06",
+          "status": "pass",
+          "scope": "course:1103",
+          "scope_name": "Demo Capstone Project",
+          "message": "Assessment weights sum to 100%.",
+          "evidence": {
+            "weights": [
+              {
+                "assessment": "1204",
+                "name": "Capstone Report",
+                "assessment_weight_percent": 100.0
+              }
+            ],
+            "no_weight": [],
+            "sum": 100.0,
+            "sum_ok": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "R07",
+      "title": "Required fields are filled",
+      "checklist": "",
+      "group": "reviewer",
+      "order": 120,
+      "description": "Per course and per assessment, every field whose definition is marked required must have a value. Empty required fields are warned with their field key, display name and tooltip so the fixer knows what to enter. A required document whose text is not in the snapshot is flagged for manual review.",
+      "status": "pass",
+      "counts": {
+        "pass": 1
+      },
+      "findings": [
+        {
+          "rule_id": "R07",
+          "status": "pass",
+          "scope": "programme",
+          "scope_name": "Demo Master Programme",
+          "message": "All required fields are filled on every course and assessment.",
+          "evidence": {
+            "courses_checked": 3,
+            "assessments_checked": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "Orphan / remnant / ghost-assessed goals",
+      "checklist": "",
+      "group": "consistency",
+      "default_in_reports": false,
+      "order": 910,
+      "description": "Every goal this snapshot is entitled to judge must be consistently referenced: warn on course goals no assessment covers; fail on goals assessed by an assessment while no course declares them. Goals referenced by no course and no assessment are counted once, at programme level, never judged: a snapshot may hold goals of curricula other than its own. Independently, every assessment may only grade goals its own (nearest) course declares — an assessment grading a goal outside its own course's goals fails per assessment.",
+      "status": "pass",
+      "counts": {
+        "pass": 1
+      },
+      "findings": [
+        {
+          "rule_id": "R12",
+          "status": "pass",
+          "scope": "programme",
+          "scope_name": "Demo Master Programme",
+          "message": "all 3 referenced goals are declared by a course and graded by an assessment, and every assessment grades only goals its own course declares",
+          "evidence": {
+            "goals_checked": 3
+          }
+        }
+      ]
+    }
+  ],
+  "rules_selected": [
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R12"
+  ],
+  "summary": {
+    "pass": 9,
+    "rules_run": 5,
+    "findings": 9,
+    "worst": "pass",
+    "complete": true
+  },
+  "rules_run_ids": [
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R12"
+  ]
+}

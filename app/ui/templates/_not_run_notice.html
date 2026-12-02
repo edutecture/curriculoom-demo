@@ -1,0 +1,3 @@
+{% if not_run %}
+<div class="flash not-run-notice" role="status">{{ not_run | length }} selected check{{ 's have' if not_run | length != 1 else ' has' }} not been run for this snapshot{{ (' ' ~ snapshot_id) if snapshot_id else '' }} ({{ not_run | join(', ') }}): re-run validation.</div>
+{% endif %}

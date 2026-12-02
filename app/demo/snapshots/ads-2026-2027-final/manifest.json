@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "dump_id": "ads-2026-2027-final",
+  "programme_id": "1000",
+  "label": "final",
+  "capture": "final",
+  "academic_year": "2026-2027",
+  "started_at": "2026-10-14T11:00:00+00:00",
+  "finished_at": "2026-10-14T11:03:50+00:00",
+  "captured_at": "2026-10-14T11:03:50+00:00",
+  "status": "complete",
+  "vocabulary": "en/3",
+  "source_user": {
+    "name": "Demo Examiner",
+    "email": "demo@example.org"
+  },
+  "institution": "Northfield Institute",
+  "programme": {
+    "id": "1000",
+    "name": "Master in Applied Demo Studies"
+  },
+  "curricula": [
+    {
+      "curriculum_ref": "90512"
+    }
+  ],
+  "counts": {
+    "outline_rows": 7,
+    "courses": 2,
+    "assessments": 4,
+    "field_catalogue": 18,
+    "ilos": 2,
+    "goals": 4,
+    "unresolved_refs": 0,
+    "records": 6,
+    "courses_in_scope": 2,
+    "courses_overall": 2
+  },
+  "requests": [],
+  "errors": [],
+  "source": {
+    "kind": "demo"
+  },
+  "scope": {
+    "semester": "",
+    "block": ""
+  }
+}

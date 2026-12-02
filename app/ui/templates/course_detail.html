@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — Curriculoom{% endblock %}
+{% block header %}{{ code }}{% endblock %}
+
+{% macro field_tip(row) %}
+  {% if row.links %}
+    <a class="ref-link" href="{{ row.links[0].url }}" target="_blank" rel="noopener"
+       title="Open the linked reference">reference</a>
+  {% endif %}
+  {% if row.tooltip or row.links %}
+    <span class="tip" tabindex="0">
+      <span class="tip-icon">?</span>
+      <span class="pop">
+        {% if row.tooltip %}<div class="prose wrap-normal">{{ row.tooltip }}</div>{% endif %}
+        {% if row.links %}
+          <div class="pop-ref">
+            {% for l in row.links %}
+              <a href="{{ l.url }}" target="_blank" rel="noopener">
+                <b>{{ l.title }}</b>{% if l.section %} — {{ l.section }}{% endif %}{% if l.page %} <span class="faint">(p{{ l.page }})</span>{% endif %}
+              </a>
+              {% if l.note %}<span class="ref-note">{{ l.note }}</span>{% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+      </span>
+    </span>
+  {% endif %}
+{% endmacro %}
+
+{% block content %}
+<div class="crumbs">
+  <a href="/courses">Courses</a><span class="sep">/</span><code>{{ code }}</code>
+</div>
+
+<h1>{{ course.name }}</h1>
+<p class="page-sub">
+  <span class="tag kind-course">course</span>
+  <span class="muted">code <code>{{ code }}</code> · {{ programme }}{% if year %} · <span class="tag">{{ year }}</span>{% endif %}{% if course_semester %} · <span class="tag">sem {{ course_semester }}</span>{% endif %}{% if course_block %} · <span class="tag">block {{ course_block }}</span>{% endif %} ·
+  snapshot <a href="/dumps/{{ dump_id }}"><code>{{ dump_id }}</code></a>{% if demo %} {% include "_demo_badge.html" %}{% endif %} ·
+  course <a href="{{ record_url(dump_id, "course", course.id) }}">#{{ course.id }}</a></span>
+</p>
+
+{% with not_run = rules_not_run %}{% include "_not_run_notice.html" %}{% endwith %}
+<div class="card">
+  <h2>Review verdict</h2>
+  {% if has_validation %}
+    <div class="chipbar m0">
+      <span class="chip {{ worst or 'na' }}">worst: {{ worst or '—' }}</span>
+      {% for s in ('fail','error','warn','manual','pass','na') %}
+        {% if by_status.get(s) %}<span class="chip {{ s }}">{{ s }} <span class="count">{{ by_status.get(s) }}</span></span>{% endif %}
+      {% endfor %}
+      <span class="muted self-center">{{ n_findings }} finding{{ 's' if n_findings != 1 }} across all rules</span>
+    </div>
+  {% else %}
+    <p class="m0 muted">This snapshot has not been validated yet —
+      <a href="/dumps/{{ dump_id }}/validation">run validation</a> to populate findings.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>Academic year <span class="faint nocaps">— view one year or compare this course year over year</span></h2>
+  <div class="form-row">
+    {% if years_available and years_available | length > 1 %}
+    <form method="get" class="m0">
+      <label><b>View year</b>
+        <select name="ay" data-autosubmit>
+          {% for y in years_available %}<option value="{{ y }}"{% if y == year %} selected{% endif %}>{{ y }}</option>{% endfor %}
+        </select>
+      </label>
+    </form>
+    {% endif %}
+    <a class="btn secondary" href="/courses/{{ code | pathseg }}/diff">Compare snapshots</a>
+  </div>
+  <p class="hint mt8">
+    {% if years_available and years_available | length > 1 %}<b>View year</b> switches which snapshot's validation, matrix and details you're seeing below. {% endif %}Use <b>Compare snapshots</b> to diff any two years side by side.{% if history | length < 2 %} Only one snapshot contains this course so far — snapshot the programme again next year to compare.{% endif %}
+  </p>
+  <div class="snap-strip">
+    {% for h in history %}
+      <div class="snap {{ 'current' if h.snapshot_id == dump_id }}">
+        <a href="/dumps/{{ h.snapshot_id }}"><code>{{ h.snapshot_id }}</code></a>
+        <span class="faint">{% if h.year %}{{ h.year }} · {% endif %}{{ h.when | ts }}{% if loop.first %} · newest{% endif %}</span>
+        {% if h.snapshot_id != dump_id %}
+          {% set pa, pb = compare_pairs.get(h.snapshot_id) or (h.snapshot_id, dump_id) %}
+          <a class="btn small secondary" href="/courses/{{ code | pathseg }}/diff?a={{ pa }}&b={{ pb }}">compare →</a>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Findings — every rule</h2>
+  <p class="hint mt0"><b>Prev verdict</b> is what the engine said about this same finding in the previous academic year{% if prev_year %} ({{ prev_year }}){% endif %}; <b>Prev yr</b> is whether <em>you</em> acknowledged it then. They answer different questions and neither replaces the other. Findings are matched on rule plus scope name, so renaming an assessment between years makes an otherwise-unchanged finding look unmatched rather than carried over.</p>
+  {% if copy_all_text %}
+  <div class="form-row mb14">
+    <button class="btn secondary" type="button" data-copy="copy-all-course">Copy all</button>
+    <span class="hint copy-status"></span>
+  </div>
+  <textarea id="copy-all-course" class="is-hidden" aria-hidden="true">{{ copy_all_text }}</textarea>
+  {% endif %}
+  {% if rule_groups %}
+    {% for g in rule_groups %}
+    {% if loop.first or g.group != loop.previtem.group %}
+      <h3 class="group-head">{{ g.group_label }}</h3>
+    {% endif %}
+    <div class="rule-card mb14{{ ' rule-unchecked' if not g.evaluated }}">
+      <div class="rule-head">
+        <span class="chip {{ g.status }}">{{ g.status if g.evaluated else 'not evaluated here' }}</span>
+        <h3>{{ g.rule_id }} — {{ g.rule_title }}</h3>
+      </div>
+      {% if g.evaluated %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th>
+            <th title="The engine's verdict on this same finding in the previous academic year's snapshot. Not your acknowledgement — that is the Prev yr column.">Prev&nbsp;verdict</th>
+            <th>Scope</th><th>Message</th><th>Evidence</th>
+            <th title="Mark OK despite the automatic verdict — remembered for this academic year and every later snapshot">OK?</th>
+            <th title="Was this finding acknowledged in the previous academic year?">Prev&nbsp;yr</th></tr></thead>
+          <tbody>
+            {% for f in g.findings %}
+            <tr class="{{ 'excluded-row' if f.excluded }}">
+              <td><span class="chip {{ f.status }}">{{ f.status }}</span></td>
+              <td class="nowrap">
+                {% if not has_prev_year %}<span class="faint" title="There is no validated snapshot of this course for {{ prev_year or 'the previous academic year' }}, so last year's verdict is unknown.">no prior snapshot</span>
+                {% elif f.prev_status %}<span class="chip {{ f.prev_status }}">{{ f.prev_status }}</span>
+                {% else %}<span class="faint" title="{{ prev_year }} has a validated snapshot of this course, but no finding matching {{ f.rule_id }} on this scope — it is new this year (or the assessment was renamed, which changes the match key).">new this year</span>{% endif %}
+              </td>
+              <td class="nowrap">
+                {% if f.record_id %}<a href="{{ record_url(dump_id, f.record_kind, f.record_id) }}">{{ f.scope_name }}</a>
+                {% else %}{{ f.scope_name }}{% endif %}
+                <br><span class="faint">{{ f.scope }}</span>
+              </td>
+              <td>
+                {{ f.message }}
+                {% if f.copy_text %}
+                <div class="mt8">
+                  <button class="btn small secondary" type="button"
+                          data-copy="copy-{{ g.rule_id }}-{{ loop.index }}">Copy</button>
+                  <span class="hint copy-status"></span>
+                </div>
+                <textarea id="copy-{{ g.rule_id }}-{{ loop.index }}" class="is-hidden"
+                          aria-hidden="true">{{ f.copy_text }}</textarea>
+                {% endif %}
+              </td>
+              <td>
+                {% if f.evidence_rows %}
+                  <details class="evidence">
+                    <summary>{{ f.evidence_rows | length }} value{{ 's' if f.evidence_rows | length != 1 }}</summary>
+                    <dl>
+                      {% for e in f.evidence_rows %}
+                        <dt>{{ e.key }}</dt>
+                        <dd>{% if e.kind == 'json' %}<pre>{{ e.text }}</pre>{% else %}{{ e.text }}{% endif %}</dd>
+                      {% endfor %}
+                    </dl>
+                  </details>
+                {% else %}<span class="faint">—</span>{% endif %}
+              </td>
+              <td class="excl-cell">
+                {% if f.can_exclude %}
+                <form method="post" action="/dumps/{{ dump_id }}/overrides" class="excl-form">
+                  <input type="hidden" name="rule_id" value="{{ f.rule_id }}">
+                  <input type="hidden" name="course_code" value="{{ f.course_code }}">
+                  <input type="hidden" name="finding_key" value="{{ f.finding_key }}">
+                  <input type="hidden" name="active" value="{{ '0' if f.excluded else '1' }}">
+                  <input type="hidden" name="next" value="{{ back_url }}">
+                  <label class="excl" title="Mark OK despite the {{ f.status }} verdict">
+                    <input type="checkbox" {{ 'checked' if f.excluded }} data-autosubmit> OK
+                  </label>
+                  <input class="excl-note" type="text" name="note" value="{{ f.note }}" maxlength="300" placeholder="why (optional)" aria-label="Why this is OK (optional)"{{ '' if f.excluded else ' data-no-enter-submit' }}>
+                  {% if f.excluded %}<button class="btn small secondary" type="submit" name="save_note" value="1">Save note</button>{% endif %}
+                </form>
+                {% else %}<span class="faint">—</span>{% endif %}
+              </td>
+              <td class="nowrap">
+                {% if f.prev_excluded %}<span class="chip manual" title="acknowledged last year">Yes</span>
+                {% else %}<span class="faint">N/A</span>{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="hint mb8">This check was run when this snapshot was validated, but none of its findings are scoped to this course.</p>
+      {% if g.programme_level %}
+      <p class="hint mb8">It reports for the programme as a whole. Its programme-level result, which covers this course too:</p>
+      <ul class="hint mb8">
+        {% for p in g.programme_level %}<li><span class="chip {{ p.status }}">{{ p.status }}</span> {{ p.message }}</li>{% endfor %}
+      </ul>
+      <p class="hint m0">The full result, with its evidence, is on the <a href="/dumps/{{ dump_id }}/validation">validation page</a>.</p>
+      {% else %}
+      <p class="hint m0">No finding for this course is not a pass for it: the check's findings are about other courses, goals or assessments. What it reported is on the <a href="/dumps/{{ dump_id }}/validation">validation page</a>.</p>
+      {% endif %}
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty"><p>{% if has_validation %}No findings are attributed to this course.{% else %}No validation report for this snapshot yet.{% endif %}</p></div>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2>CILO → ILO connection matrix</h2>
+  {% if matrix and matrix.rows %}
+    <p class="hint mt0">Rows are this course's ILOs (CILOs); columns are the programme ILOs they are connected to. A course ILO with no reachable programme ILO fails <b>R04</b>; a course ILO this course declares but no assessment covers is <b>R12</b>'s "unassessed" case, reported under <i>Data consistency</i> above.</p>
+    <div class="table-wrap">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th class="minw150">Course goal (CILO)</th>
+            {% for col in matrix.cols %}
+              <th class="matrix-col">{{ col.abbr }}
+                {% if col.description %}<span class="tip" tabindex="0"><span class="tip-icon">?</span><span class="pop"><b>{{ col.abbr }}</b><br>{{ col.description }}</span></span>{% endif %}
+              </th>
+            {% endfor %}
+            <th>Assessed by</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in matrix.rows %}
+          <tr class="{{ 'row-flagged' if row.uncoupled or row.unassessed }}">
+            <td>
+              <b>{{ row.abbr }}</b>
+              {% if row.uncoupled %}<span class="chip fail" title="no programme ILO reachable (R04)">not connected</span>{% endif %}
+              {% if row.missing_ilo_ids %}<span class="chip error" title="dangling ILO ids: {{ row.missing_ilo_ids | join(', ') }}">orphan ILO</span>{% endif %}
+              {% if row.description %}<br><span class="faint">{{ row.description | truncate(90) }}</span>{% endif %}
+            </td>
+            {% for col in matrix.cols %}
+              <td class="matrix-cell">{% if matrix.couples(row.goal_id, col.ilo_id) %}<span class="tick">✓</span>{% else %}<span class="faint">·</span>{% endif %}</td>
+            {% endfor %}
+            <td>
+              {% if row.assessed_by %}
+                {% for name in row.assessed_by %}<span class="goal-chip">{{ name }}</span>{% endfor %}
+              {% else %}<span class="chip warn" title="assessed by nothing (R12)">unassessed</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if matrix.orphan_ilo_ids %}
+      <p class="hint">Dangling ILO ids referenced by goals but absent from this dump: {% for i in matrix.orphan_ilo_ids %}<code>{{ i }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+  {% else %}
+    <div class="empty"><p>This course declares no course ILOs, so there is no connection matrix to show.</p></div>
+  {% endif %}
+</div>
+
+{% if assessments %}
+<div class="card">
+  <h2>Assessments</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Assessment</th>
+          {% for col in assessment_cols %}
+            <th{% if col.label == 'Weight %' %} class="num"{% endif %}>{{ col.label }}
+              {% if col.links %}<a class="ref-link" href="{{ col.links[0].url }}" target="_blank" rel="noopener" title="{{ col.links[0].section }} — {{ col.links[0].title }}">reference</a>{% endif %}
+            </th>
+          {% endfor %}
+          <th class="num">Goals</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assessments %}
+        <tr>
+          <td><a href="{{ record_url(dump_id, "assessment", a.id) }}">{{ a.name }}</a></td>
+          <td class="num">{{ a.weight }}</td>
+          <td>{{ a.implementation }}</td>
+          <td>{{ a.mandatory }}</td>
+          <td>{{ a.resit }}</td>
+          <td>{{ a.min_grade }}</td>
+          <td class="num">{{ a.n_goals }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Course details <span class="faint nocaps">— hover “?” for help &amp; linked references</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="w34">Detail</th><th>Value</th></tr></thead>
+      <tbody>
+        {% for row in field_rows %}
+          {% if row.kind == 'section' %}
+            <tr class="section-head"><td colspan="2">{{ row.name }}</td></tr>
+          {% else %}
+            <tr class="{{ 'row-flagged' if row.missing }}">
+              <td>
+                {{ row.name }}
+                {% if row.required %}<span class="faint" title="required">*</span>{% endif %}
+                {{ field_tip(row) }}
+                <br><span class="faint"><code>{{ row.field_key }}</code> · {{ row.type }}</span>
+              </td>
+              <td>
+                {% if row.missing %}<span class="chip fail">required — empty</span>
+                {% elif row.kind == 'empty' %}<span class="faint">—</span>
+                {% elif row.kind == 'goals' %}
+                  <div class="goal-chips">{% for g in row.chips %}<span class="goal-chip">{{ g }}</span>{% endfor %}</div>
+                {% elif row.kind == 'doc' %}<div class="prose">{{ row.text }}</div>
+                {% else %}{{ row.text }}{% endif %}
+              </td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

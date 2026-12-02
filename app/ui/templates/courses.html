@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Courses — Curriculoom{% endblock %}
+{% block header %}Courses{% endblock %}
+
+{% block content %}
+<h1>Courses</h1>
+<p class="page-sub">Every course seen across all snapshots, tracked by its stable <b>course code</b>. Open one for its full review picture; a code that appears in several snapshots can be diffed.</p>
+
+{% for n in scope_notes or [] %}
+<div class="flash scope-note" role="status">Snapshot <code>{{ n.snapshot_id }}</code> is scope-narrowed ({{ n.note }}); courses outside this scope are not listed from it.</div>
+{% endfor %}
+
+{% for n in not_run_notes or [] %}{% with not_run = n.not_run, snapshot_id = n.snapshot_id %}{% include "_not_run_notice.html" %}{% endwith %}{% endfor %}
+
+{% if years %}
+<form method="get" class="form-row filter-form">
+  <label><b>Academic year</b>
+    <select name="ay" data-autosubmit>
+      <option value="">All years — newest per course</option>
+      {% for y in years %}<option value="{{ y }}"{% if y == selected_ay %} selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="toggle self-end"><input type="checkbox" name="open" value="1" {{ 'checked' if only_open }} data-autosubmit> Only courses with something open</label>
+  <span class="hint">Pick a year to see every course's validation as of that academic year. Courses with no snapshot that year stay listed, greyed.</span>
+</form>
+{% endif %}
+
+{% if not available %}
+  <div class="card"><div class="empty">
+    <p>The course-view module is unavailable, so this page cannot be built.</p>
+  </div></div>
+{% elif not groups %}
+  <div class="card"><div class="empty">
+    <p>No courses yet — <a href="/snapshot/new">snapshot a programme</a> to populate this list.</p>
+    <a class="btn" href="/snapshot/new">New snapshot</a>
+  </div></div>
+{% else %}
+  <div class="chipbar mt0">
+    <span class="chip fail">open fail <span class="count">{{ totals.open_fail }}</span></span>
+    <span class="chip warn">open warn <span class="count">{{ totals.open_warn }}</span></span>
+    {% if totals.ack_fail or totals.ack_warn %}<span class="chip manual" title="findings marked OK despite their verdict">acknowledged <span class="count">{{ totals.ack_fail + totals.ack_warn }}</span></span>{% endif %}
+    {% if not totals.validated %}<span class="muted self-center">not validated ({{ totals.courses }} course{{ 's' if totals.courses != 1 }}, no validation report yet)</span>{% else %}<span class="muted self-center">{{ totals.with_open }} of {{ totals.courses }} course{{ 's' if totals.courses != 1 }} still {{ 'has' if totals.with_open == 1 else 'have' }} something open{% if totals.validated < totals.courses %} ({{ totals.validated }} validated){% endif %}</span>{% endif %}
+  </div>
+  <p class="hint mt-neg10">Fail/warn counts are <b>open</b> findings — fails and warnings net of what was already acknowledged ("OK despite fail/warn"). Courses rank worst first, so the top of this list is the triage queue; these totals cover the whole roster even when the "only open" filter is on.</p>
+  <p class="page-sub mt-neg4">{{ total }} course{{ 's' if total != 1 }} across {{ groups | length }} programme{{ 's' if groups | length != 1 }}.{% if only_open %} Showing only courses with something open (or never validated).{% endif %}</p>
+  {% if export_dump_id %}
+  <div class="form-row compare-bar">
+    <a class="btn secondary" href="/dumps/{{ export_dump_id }}/findings.csv">Findings .csv</a>
+    <a class="btn secondary" href="/dumps/{{ export_dump_id }}/actions.md">Actions checklist .md</a>
+    <span class="hint self-center">Circulatable exports of the newest validated snapshot on screen — the same rows, order and filter as its HTML report.</span>
+  </div>
+  {% endif %}
+  {% for g in groups %}
+  <section class="mt">
+    <h2 class="group-head">{{ g.programme }} <span class="faint">({{ g.courses | length }})</span></h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="w16">Code</th><th>Course</th><th>Year</th><th>Validation</th>
+              <th class="num">Snapshots</th><th>Latest snapshot</th></tr>
+        </thead>
+        <tbody>
+          {% set qs = '?ay=' ~ selected_ay if selected_ay else '' %}
+          {% for c in g.courses %}
+          <tr class="{{ 'row-muted' if not c.has_snapshot }}">
+            <td class="nowrap"><a href="/courses/{{ c.code | pathseg }}{{ qs }}"><code>{{ c.code }}</code></a></td>
+            <td><a href="/courses/{{ c.code | pathseg }}{{ qs }}">{{ c.name }}</a></td>
+            <td class="nowrap">{% if c.year %}<span class="tag">{{ c.year }}</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+            <td>
+              {% if not c.has_snapshot %}<span class="faint">no snapshot this year</span>
+              {% elif not c.has_validation %}<span class="faint">not validated</span>
+              {% else %}
+                {% if c.open_fail %}<span class="chip fail">{{ c.open_fail }} fail{{ 's' if c.open_fail != 1 }}</span>{% endif %}
+                {% if c.open_warn %}<span class="chip warn">{{ c.open_warn }} warn{{ 's' if c.open_warn != 1 }}</span>{% endif %}
+                {% if c.ack_fail or c.ack_warn %}<span class="chip manual" title="acknowledged — OK despite the verdict">{{ c.ack_fail + c.ack_warn }} OK</span>{% endif %}
+                {% if not (c.open_fail or c.open_warn) %}<span class="chip {{ c.worst or 'pass' }}">{{ 'nothing open' if c.ack_fail or c.ack_warn else (c.worst or 'pass') }}</span>{% endif %}
+              {% endif %}
+            </td>
+            <td class="num">{{ c.snapshot_count }}</td>
+            <td class="nowrap">{% if c.snapshot_id %}<a href="/dumps/{{ c.snapshot_id }}"><code>{{ c.snapshot_id }}</code></a>{% else %}<span class="faint">—</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endfor %}
+{% endif %}
+{% endblock %}

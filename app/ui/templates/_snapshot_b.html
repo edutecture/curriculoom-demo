@@ -1,0 +1,12 @@
+<label class="report-b" id="report-b">Snapshot B <span class="hint">(diff only — same programme as A)</span>
+  <select name="snapshot_b">
+    {% if b_options %}
+    <option value="">— pick a snapshot —</option>
+    {% for o in b_options %}
+    <option value="{{ o.snapshot_id }}"{% if o.snapshot_id == selected_b %} selected{% endif %}>{{ o.programme }} · {{ o.year }} · {{ o.when }}</option>
+    {% endfor %}
+    {% else %}
+    <option value="" disabled selected>No other snapshots of this programme</option>
+    {% endif %}
+  </select>
+</label>

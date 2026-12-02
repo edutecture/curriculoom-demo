@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Validation — {{ dump_id }} — Curriculoom{% endblock %}
+{% block header %}Validation report{% endblock %}
+
+{% block content %}
+<div class="crumbs">
+  <a href="/dumps">Dumps</a><span class="sep">/</span>
+  <a href="/dumps/{{ dump_id }}"><code>{{ dump_id }}</code></a><span class="sep">/</span>validation
+</div>
+<h1>Validation report</h1>
+
+{% if report %}
+  <p class="page-sub">
+    {{ (report.programme or {}).name or dump_id }} — run {{ report.run_at | ts }}
+    {% if (manifest.source_user or {}).name %}<span class="muted">· dump by {{ manifest.source_user.name }}</span>{% endif %}
+    <span class="muted">· tool v{{ report.tool_version }}</span>
+    {% if is_demo_manifest(manifest) %}{% include "_demo_badge.html" %}{% endif %}
+  </p>
+  <div id="report">
+    {% include "_report.html" %}
+  </div>
+  <form method="post" action="/dumps/{{ dump_id }}/validate" class="mt">
+    <button class="btn secondary" type="submit">Re-run validation</button>
+  </form>
+{% else %}
+  <div class="card">
+    <div class="empty">
+      <p>This dump has no validation report yet.</p>
+      <form method="post" action="/dumps/{{ dump_id }}/validate">
+        <button class="btn" type="submit">Run validation now</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}New snapshot{% endblock %}
+{% block header %}New snapshot{% endblock %}
+{% block content %}
+<div class="card">
+  {% if source_status.state != 'ready' %}
+    <h2>Creating snapshots is not configured</h2>
+    <div class="empty"><p>{{ source_status.detail }}</p></div>
+  {% else %}
+    <h2>Create demo snapshot</h2>
+    <p class="hint">Demo mode: the data is fictional.</p>
+    {% for p in programmes %}
+    <form method="post" action="/snapshot/create">
+      <input type="hidden" name="programme_id" value="{{ p.programme_id }}">
+      <div class="form-row">
+        <div><strong>{{ p.name }}</strong> <code>{{ p.programme_id }}</code></div>
+        <div class="mw140"><label for="ay-{{ p.programme_id }}">Academic year</label>
+          <select id="ay-{{ p.programme_id }}" name="academic_year">
+            {% for ay in p.academic_years|reverse %}<option value="{{ ay }}">{{ ay }}</option>{% endfor %}
+          </select></div>
+        <div class="mw140"><label for="lb-{{ p.programme_id }}">Capture</label>
+          <select id="lb-{{ p.programme_id }}" name="label">
+            <option value="">(year's final capture)</option>
+            {% set seen = [] %}{% for ay, cap in p.captures %}{% if cap not in seen %}{% set _ = seen.append(cap) %}<option value="{{ cap }}">{{ cap }}</option>{% endif %}{% endfor %}
+          </select></div>
+        <button class="btn" type="submit">Create demo snapshot</button>
+      </div>
+      <p class="hint">Available:
+        {% for ay in p.academic_years %}{{ ay }} ({% for a, cap in p.captures if a == ay %}{{ cap }}{% if not loop.last %}, {% endif %}{% endfor %}){% if not loop.last %}; {% endif %}{% endfor %}.</p>
+    </form>
+    {% else %}
+    <div class="empty"><p>No demo programmes available.</p></div>
+    {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

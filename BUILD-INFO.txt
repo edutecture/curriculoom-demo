@@ -1,0 +1,4 @@
+product: Curriculoom
+version: 0.0.7
+rules: R04 R05 R06 R07 R12
+files: 247

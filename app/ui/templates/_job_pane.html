@@ -1,0 +1,42 @@
+<div id="job-pane"
+     {% if job.status == 'running' %}hx-get="/jobs/{{ job.id }}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+  <div class="job-status">
+    {% if job.status == 'running' %}
+      <span class="spinner" aria-hidden="true"></span><b>Running…</b>
+      <span class="muted">{{ job.lines | length }} progress lines</span>
+    {% elif job.status == 'done' %}
+      <span class="chip pass">done</span>
+      {% if job.error %}<span class="chip warn">{{ job.error }}</span>{% endif %}
+      {% if job.kind == 'report' %}
+        {% for f in job.results %}
+          <a class="btn small{% if not loop.first %} secondary{% endif %}" href="/reports/{{ job.id }}/{{ f }}">{{ f }}</a>
+        {% else %}<span class="muted">no output file</span>{% endfor %}
+        <a class="btn small secondary" href="/reports">Build another</a>
+      {% elif job.results and job.results | length > 1 %}
+        <span class="muted">{{ job.results | length }} dumps created</span>
+      {% elif job.result %}
+        <a class="btn small" href="/dumps/{{ job.result }}">Open dump {{ job.result }}</a>
+        <a class="btn small secondary" href="/dumps/{{ job.result }}/validation">Validation report</a>
+      {% endif %}
+    {% else %}
+      <span class="chip fail">failed</span>
+      <span class="muted">{{ job.error }}</span>
+    {% endif %}
+  </div>
+  {% if job.kind != 'report' and job.results and job.results | length > 1 %}
+  <div class="job-results">
+    {% for dump_id in job.results %}
+      {% set s = (job.summaries or {}).get(dump_id) or {} %}
+      <span class="job-result">
+        <a class="btn small secondary" href="/dumps/{{ dump_id }}">{{ dump_id }}</a>
+        {% if s %}
+          <a class="btn small {{ 'danger' if s.get('fail') else 'secondary' }}"
+             href="/dumps/{{ dump_id }}/validation">{{ s.get('fail', 0) }} fail</a>
+          <span class="muted">{{ s.get('warn', 0) }} warn · {{ s.get('manual', 0) }} to review</span>
+        {% endif %}
+      </span>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="term" id="job-log">{% for line in job.lines %}<span class="term-line">{{ line }}</span>{% else %}<span class="term-line faint">Waiting for the first progress line…</span>{% endfor %}</div>
+</div>

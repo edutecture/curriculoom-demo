@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Compare snapshots — Curriculoom{% endblock %}
+{% block header %}Compare snapshots{% endblock %}
+
+{% block content %}
+<div class="crumbs">
+  <a href="/dumps">Snapshots</a><span class="sep">/</span>compare
+</div>
+<h1>Compare two snapshots</h1>
+<p class="page-sub">Pick <b>any two</b> snapshots — typically two academic years of the same programme — for a course-by-course change summary. Snapshots are kept forever, so any pair can be compared at any time. Open a course for its full detail-by-detail diff.</p>
+
+<div class="card">
+  <h2>Choose snapshots</h2>
+  <form method="get" action="/compare">
+    <div class="form-row">
+      <div><label for="a">Snapshot A</label>
+        <select id="a" name="a">
+          <option value="">— pick a snapshot —</option>
+          {% for o in options %}<option value="{{ o.snapshot_id }}" {{ 'selected' if o.snapshot_id == a }}>{{ o.programme }}{% if o.year %} · {{ o.year }}{% endif %} · {{ o.snapshot_id }}</option>{% endfor %}
+        </select></div>
+      <div><label for="b">Snapshot B</label>
+        <select id="b" name="b">
+          <option value="">— pick a snapshot —</option>
+          {% for o in options %}<option value="{{ o.snapshot_id }}" {{ 'selected' if o.snapshot_id == b }}>{{ o.programme }}{% if o.year %} · {{ o.year }}{% endif %} · {{ o.snapshot_id }}</option>{% endfor %}
+        </select></div>
+      <button class="btn self-end" type="submit">Compare</button>
+    </div>
+    <p class="hint mt6">Tip: compare the same programme across two academic years to see how courses changed year over year.</p>
+  </form>
+</div>
+
+{% if error %}
+  <div class="card card-fail">
+    <h2>Cannot compare</h2>
+    <p class="m0">{{ error }}</p>
+  </div>
+{% elif pair %}
+  {% if pair.sides_reversed %}
+  <div class="card card-warn">
+    <h2>These sides are the wrong way round</h2>
+    <p class="m0">Snapshot <b>A</b> ({{ pair.a.label }}) is the <b>later</b> of the two, but the columns and every per-course diff linked below read A as OLD and B as NEW — so “added” and “removed” are inverted. <a href="/compare?a={{ pair.b.snapshot_id }}&b={{ pair.a.snapshot_id }}">Swap the sides</a> to read it chronologically.</p>
+  </div>
+  {% endif %}
+  {% for side, s in (("A", pair.a), ("B", pair.b)) %}{% if s.duplicate_codes %}
+  <div class="flash scope-note" role="status">Snapshot {{ side }} holds more than one course with the same code ({{ s.duplicate_codes | join(", ") }}). Only the first course with each code is compared and shown; the others are not in this comparison.</div>
+  {% endif %}{% endfor %}
+{% for n in scope_notes or [] %}
+  <div class="flash scope-note" role="status">Snapshot {{ n.side }} is scope-narrowed ({{ n.note }}), so the course lists may differ: a course missing on one side may simply be outside that snapshot's scope.</div>
+{% endfor %}
+  <div class="card">
+    <h2>Snapshots</h2>
+    {% if not pair.same_programme %}
+      <p class="hint"><span class="chip warn">different programmes</span> These snapshots are of different programmes ({{ pair.a.programme or '—' }} vs {{ pair.b.programme or '—' }}). The comparison still runs, matched by course code.</p>
+    {% endif %}
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>{{ pair.a.label }}{% if pair.a.demo %} {% include "_demo_badge.html" %}{% endif %}</th><th>{{ pair.b.label }}{% if pair.b.demo %} {% include "_demo_badge.html" %}{% endif %}</th></tr></thead>
+      <tbody>
+        <tr><td>Snapshot</td>
+          <td><a href="/dumps/{{ pair.a.snapshot_id }}"><code>{{ pair.a.snapshot_id }}</code></a></td>
+          <td><a href="/dumps/{{ pair.b.snapshot_id }}"><code>{{ pair.b.snapshot_id }}</code></a></td></tr>
+        <tr><td>Programme</td><td>{{ pair.a.programme or '—' }}</td><td>{{ pair.b.programme or '—' }}</td></tr>
+        <tr><td>Academic year</td><td>{{ pair.a.year or '—' }}</td><td>{{ pair.b.year or '—' }}</td></tr>
+        <tr><td>When</td><td>{{ pair.a.when | ts }}</td><td>{{ pair.b.when | ts }}</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mt10">
+      <span class="chip warn">{{ pair.summary.changed }} changed</span>
+      <span class="chip pass">{{ pair.summary.added }} added</span>
+      <span class="chip fail">{{ pair.summary.removed }} removed</span>
+      <span class="chip na">{{ pair.summary.unchanged }} unchanged</span>
+    </p>
+    {% if pair.ilo_reworded_courses %}
+    <p class="faint mt10">{{ pair.ilo_reworded_courses }} course{{ '' if pair.ilo_reworded_courses == 1 else 's' }} keep{{ 's' if pair.ilo_reworded_courses == 1 else '' }} a connection to a programme ILO whose wording changed. That is not counted as a change of the course; the courses are marked below.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Courses</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Course</th><th>Code</th><th>Status</th><th>Changes</th><th></th></tr></thead>
+      <tbody>
+        {% for c in pair.courses %}
+        <tr>
+          <td>{{ c.name }}</td>
+          <td><code>{{ c.code }}</code></td>
+          <td>
+            {% if c.status == 'changed' %}<span class="chip warn">changed</span>
+            {% elif c.status == 'added' %}<span class="chip pass">added</span>
+            {% elif c.status == 'removed' %}<span class="chip fail">removed</span>
+            {% else %}<span class="chip na">unchanged</span>{% endif %}
+          </td>
+          <td class="nowrap">{{ c.changes or '—' }}{% if c.ilo_reworded %} <span class="faint">· programme ILO reworded</span>{% endif %}</td>
+          <td class="nowrap"><a href="/courses/{{ c.code | pathseg }}/diff?a={{ pair.a.snapshot_id }}&b={{ pair.b.snapshot_id }}">detail diff →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+{% endif %}
+{% endblock %}

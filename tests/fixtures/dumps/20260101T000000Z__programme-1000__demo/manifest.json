@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "dump_id": "20260101T000000Z__programme-1000__demo",
+  "programme_id": "1000",
+  "label": "demo",
+  "started_at": "2026-01-01T00:00:00+00:00",
+  "finished_at": "2026-01-01T00:00:30+00:00",
+  "status": "complete",
+  "source_user": {
+    "name": "Demo Examiner",
+    "email": "demo@example.org"
+  },
+  "programme": {
+    "id": "1000",
+    "name": "Demo Master Programme"
+  },
+  "curricula": [
+    {
+      "curriculum_ref": "90412"
+    }
+  ],
+  "counts": {
+    "outline_rows": 8,
+    "records": 7,
+    "courses": 3,
+    "assessments": 4,
+    "field_catalogue": 18,
+    "ilos": 2,
+    "goals": 3,
+    "unresolved_refs": 0
+  },
+  "requests": [],
+  "errors": []
+}

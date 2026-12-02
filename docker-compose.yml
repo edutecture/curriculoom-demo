@@ -1,0 +1,23 @@
+services:
+  curriculoom:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: curriculoom:latest
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      CURRICULOOM_SOURCE: demo
+      CURRICULOOM_ALLOWED_HOSTS: "localhost,127.0.0.1"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1G
+    restart: unless-stopped

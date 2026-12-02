@@ -1,0 +1,106 @@
+name: CI
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned dev dependencies
+        run: pip install --require-hashes -r requirements-dev.txt
+
+      - name: Install typst and pdftotext for the PDF tests
+        run: |
+          version="$(sed -n 's/^ARG TYPST_VERSION=//p' docker/Dockerfile)"
+          sha256="$(sed -n 's/^ARG TYPST_SHA256=//p' docker/Dockerfile)"
+          test -n "$version" && test -n "$sha256"
+          curl -fsSL -o "$RUNNER_TEMP/typst.tar.xz" \
+            "https://github.com/typst/typst/releases/download/v${version}/typst-x86_64-unknown-linux-musl.tar.xz"
+          echo "${sha256}  $RUNNER_TEMP/typst.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/typst.tar.xz" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/typst-x86_64-unknown-linux-musl/typst" /usr/local/bin/typst
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          typst --version
+          pdftotext -v
+
+      - name: Run the suite
+        run: python -m pytest -q -rs
+
+  image-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRIVY_IMAGE: docker.io/aquasec/trivy:0.76.2@sha256:6fa071ef8daa2e58b90cbf1710bedca91adbb3bf98693533226f442035b836a6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Build the image
+        run: docker buildx build --load -f docker/Dockerfile -t curriculoom:ci .
+
+      - name: Export the image
+        run: |
+          mkdir -p "$RUNNER_TEMP/image"
+          docker save -o "$RUNNER_TEMP/image/image.tar" curriculoom:ci
+
+      - name: Fetch the trivy vulnerability DB
+        run: |
+          for attempt in 1 2 3; do
+            docker run --rm -v trivy-cache:/root/.cache/trivy "$TRIVY_IMAGE" \
+              image --download-db-only && exit 0
+            sleep $((attempt * 20))
+          done
+          echo "trivy could not download its vulnerability DB" >&2
+          exit 1
+
+      - name: Scan for HIGH/CRITICAL vulnerabilities
+        run: |
+          docker run --rm \
+            -v trivy-cache:/root/.cache/trivy \
+            -v "$RUNNER_TEMP/image:/in:ro" \
+            -v "$GITHUB_WORKSPACE/.trivyignore:/trivyignore:ro" \
+            "$TRIVY_IMAGE" image --scanners vuln --severity HIGH,CRITICAL \
+            --exit-code 1 --skip-db-update --skip-java-db-update \
+            --ignorefile /trivyignore --input /in/image.tar
+
+  boot-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Build the image (docker compose build)
+        run: docker compose build
+
+      - name: Refuse an unwritable ./data with a hint
+        run: |
+          if [ "$(id -u)" = 1000 ]; then
+            echo "runner is uid 1000: ./data is writable, nothing to refuse"
+            exit 0
+          fi
+          if timeout 60 docker compose run --rm --no-deps curriculoom index >"$RUNNER_TEMP/unwritable.log" 2>&1; then
+            cat "$RUNNER_TEMP/unwritable.log"
+            echo "expected a refusal for an unwritable ./data" >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/unwritable.log"
+          grep -q "chown 1000:1000 data" "$RUNNER_TEMP/unwritable.log"
+
+      - name: Make ./data writable for the container user
+        run: |
+          mkdir -p data
+          sudo chown 1000:1000 data
+
+      - name: Start, create a snapshot through the form, check seeding
+        run: docker/smoke-test.sh

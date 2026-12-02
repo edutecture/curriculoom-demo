@@ -1,0 +1,9 @@
+.git
+data/
+.venv
+__pycache__
+tests
+*.pyc
+.pytest_cache
+.env
+BUILD-INFO.txt

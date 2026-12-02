@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Curriculoom{% endblock %}
+{% block header %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+<p class="page-sub">Syllabus review runs on archived snapshots — validate them against the checks in force.</p>
+
+<div class="card-grid">
+
+  <div class="card">
+    <h2>Latest snapshot</h2>
+    {% if latest %}
+      <dl class="kv">
+        <dt>Snapshot</dt><dd><a href="/dumps/{{ latest }}"><code>{{ latest }}</code></a></dd>
+        <dt>Programme</dt><dd>{{ (manifest.programme or {}).name or '—' }}</dd>
+        <dt>Status</dt><dd><span class="chip {{ manifest.status | dump_tone }}">{{ manifest.status or '?' }}</span></dd>
+        <dt>By</dt><dd>{{ (manifest.source_user or {}).name or '—' }}
+          <span class="muted">on {{ manifest.finished_at | ts }}</span></dd>
+      </dl>
+      {% if scope_note %}<p class="flash scope-note" role="status">{{ scope_note }}. Courses outside this scope are not covered.</p>{% endif %}
+      <div class="stat-row">
+        {% set counts = manifest.counts or {} %}
+        <div class="stat"><b>{{ counts['records'] or 0 }}</b><span>records</span></div>
+        <div class="stat"><b>{{ counts.courses or counts.courses_overall or 0 }}</b><span>courses</span></div>
+        <div class="stat"><b>{{ counts.assessments or 0 }}</b><span>assessments</span></div>
+        <div class="stat"><b>{{ manifest.errors | length }}</b><span>errors</span></div>
+      </div>
+    {% else %}
+      <div class="empty">
+        <p>No snapshots in the archive yet.</p>
+        <a class="btn" href="/snapshot/new">Create a snapshot</a>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Latest validation</h2>
+    {% with not_run = (validation or {}).rules_not_run %}{% include "_not_run_notice.html" %}{% endwith %}
+    {% if validation and validation.rules %}
+      <dl class="kv">
+        <dt>Run</dt><dd>{{ validation.run_at | ts }}</dd>
+        <dt>Verdict</dt><dd><span class="chip {{ validation.summary.worst or 'na' }}">{{ validation.summary.worst or '—' }}</span>
+          <span class="muted">{{ validation.summary.findings or 0 }} findings across {{ validation.summary.rules_run or 0 }} rules</span></dd>
+      </dl>
+      <div class="chipbar">
+        {% for r in val_rules %}
+          <a href="/dumps/{{ latest }}/validation"><span class="chip {{ r.status }}" title="{{ r.title }}">{{ r.id }}</span></a>
+        {% endfor %}
+      </div>
+      <a href="/dumps/{{ latest }}/validation">Open full report →</a>
+    {% elif latest %}
+      <div class="empty">
+        <p>The latest snapshot has not been validated yet.</p>
+        <form method="post" action="/dumps/{{ latest }}/validate">
+          <button class="btn" type="submit">Run validation</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="empty"><p>Validation reports appear here once a snapshot exists.</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Quick actions</h2>
+    <div class="actions-list">
+      <div class="form-row">
+        {% if latest %}
+          <form method="post" action="/dumps/{{ latest }}/validate">
+            <button class="btn secondary" type="submit">Validate latest snapshot</button>
+          </form>
+        {% endif %}
+        <form method="post" action="/index/rebuild">
+          <button class="btn secondary" type="submit">Rebuild index</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="card mt">
+  <h2>Programmes</h2>
+  {% if programmes %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Programme</th><th class="num">Snapshots</th><th>Latest snapshot</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for p in programmes %}
+          <tr>
+            <td><a href="/courses">{{ p.programme }}</a></td>
+            <td class="num">{{ p.count }}</td>
+            <td class="nowrap"><a href="/dumps/{{ p.latest }}"><code>{{ p.latest }}</code></a>
+              <span class="faint">{{ p.when | ts }}</span></td>
+            <td><span class="chip {{ p.status | dump_tone }}">{{ p.status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt"><a href="/courses">Browse all courses →</a> · <a href="/snapshot/new">Snapshot more programmes →</a></p>
+  {% else %}
+    <div class="empty"><p>No programmes snapshotted yet. <a href="/snapshot/new">Create a snapshot</a> to add some.</p></div>
+  {% endif %}
+</div>
+
+<div class="card mt">
+  <h2>Recent activity</h2>
+  {% if events %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>When</th><th>Event</th><th>Account</th><th>Detail</th></tr></thead>
+        <tbody>
+          {% for e in events %}
+          <tr>
+            <td class="nowrap muted">{{ e.ts | ts }}</td>
+            <td><span class="chip {{ e.event | event_tone }}">{{ e.event }}</span></td>
+            <td>{{ (e.source_user or {}).get('name') or '—' }}</td>
+            <td class="muted"><code>{{ e.detail | compact_json | truncate(90) }}</code></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><p>No activity yet — everything you do here lands in the audit log.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

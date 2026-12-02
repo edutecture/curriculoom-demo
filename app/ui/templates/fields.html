@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Course information — Curriculoom{% endblock %}
+{% block header %}Course information{% endblock %}
+
+{% block content %}
+<h1>Course information</h1>
+<p class="page-sub">
+  The list of course details from the latest dump{% if dump_id %} (<a href="/dumps/{{ dump_id }}"><code>{{ dump_id }}</code></a>){% endif %},
+  with the help text (“?” tooltips) reviewers see when filling in a course.
+</p>
+
+{% if groups %}
+<div class="searchbar">
+  <input type="text" id="field-search" placeholder="Filter {{ total }} details — name, field key, tooltip…" autocomplete="off">
+  {% if notes.toggle %}<label class="toggle"><input type="checkbox" id="notes-toggle"> {{ notes.toggle }}</label>{% endif %}
+  <span class="muted" id="field-count"></span>
+</div>
+
+{% for kind, defs in groups %}
+<section class="field-group" data-kind="{{ kind }}">
+  <h2 class="group-head">{{ kind }} details <span class="faint">({{ defs | length }})</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th class="w24">Name</th><th>Field key</th><th>Type</th><th>Required</th><th class="w44">Tooltip</th></tr>
+      </thead>
+      <tbody>
+        {% for d in defs %}
+        <tr class="field-row">
+          <td>{{ d.name }}{% if d.common_name and d.common_name != d.name %}<br><span class="faint">{{ d.common_name }}</span>{% endif %}</td>
+          <td><code>{{ d.field_key }}</code></td>
+          <td><span class="tag">{{ d.type }}</span></td>
+          <td>{% if d.required %}<span class="chip warn">required</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+          <td>
+            {% if d.tooltip %}<div class="prose wrap-normal">{{ d.tooltip }}</div>
+            {% else %}<span class="faint">—</span>{% endif %}
+            {% set note = notes.notes.get(d.id | string) %}
+            {% if note %}
+              <div class="field-note prose wrap-normal">{% if notes.tag %}<span class="note-tag">{{ notes.tag }}</span>{% endif %}{{ note }}</div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<div class="card">
+  <div class="empty">
+    <p>No snapshot with a model yet — the list of course details comes from the latest snapshot.</p>
+    <a class="btn" href="/snapshot/new">Create a snapshot</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('fields.js') }}" defer></script>
+{% endblock %}

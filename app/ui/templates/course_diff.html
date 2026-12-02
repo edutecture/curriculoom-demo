@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Diff {{ code }} — Curriculoom{% endblock %}
+{% block header %}Diff — {{ code }}{% endblock %}
+
+{% block content %}
+{% macro goal_labels(goals) %}
+  {%- if goals -%}
+    <div class="goal-labels">
+      {%- for g in goals -%}
+        {%- if g.text %}<span class="goal-label" title="{{ g.text }}">{{ g.abbr }}</span>
+        {%- else %}<span class="goal-label plain">{{ g.abbr }}</span>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+{% endmacro %}
+{% macro diff_cell(tokens, truncated, goals=None) %}
+  {{- goal_labels(goals) -}}
+  {%- if tokens -%}
+    {%- for t in tokens -%}
+      {%- if t.op == 'del' -%}<del class="w-del">{{ t.text }}</del>
+      {%- elif t.op == 'ins' -%}<ins class="w-ins">{{ t.text }}</ins>
+      {%- else -%}{{ t.text }}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if truncated %} <span class="diff-trunc" title="This value is too long (or too repetitive) to compare word by word within app.diff's work bound (MAX_DIFF_WORDS on the shorter side, MAX_DIFF_CELLS, MAX_DIFF_WORK), so the individual changed words are not marked. The row highlight still shows that it changed.">too long to mark word by word</span>{% endif -%}
+  {%- else -%}<span class="faint">—</span>
+  {%- endif -%}
+{% endmacro %}
+<div class="crumbs">
+  <a href="/courses">Courses</a><span class="sep">/</span>
+  <a href="/courses/{{ code | pathseg }}"><code>{{ code }}</code></a><span class="sep">/</span>diff
+</div>
+<h1>Compare snapshots — {{ code }}</h1>
+<p class="page-sub">Detail-by-detail changes for one course between two snapshots. A course is tracked by its stable course code.</p>
+
+<div class="card">
+  <h2>Compare</h2>
+  <form method="get" action="/courses/{{ code | pathseg }}/diff">
+    <div class="form-row">
+      <div><label for="a">Snapshot A</label>
+        <select id="a" name="a">
+          {% for s in snaps %}<option value="{{ s.snapshot_id }}" {{ 'selected' if s.snapshot_id == a }}>{% if s.year %}{{ s.year }} · {% endif %}{{ s.snapshot_id }} · {{ s.when | ts }}{% if s.absent %} · course not in this snapshot{% endif %}</option>{% endfor %}
+        </select></div>
+      <div><label for="b">Snapshot B</label>
+        <select id="b" name="b">
+          {% for s in snaps %}<option value="{{ s.snapshot_id }}" {{ 'selected' if s.snapshot_id == b }}>{% if s.year %}{{ s.year }} · {% endif %}{{ s.snapshot_id }} · {{ s.when | ts }}{% if s.absent %} · course not in this snapshot{% endif %}</option>{% endfor %}
+        </select></div>
+      <label class="toggle self-center"><input type="checkbox" name="all" value="1" {{ 'checked' if show_all }}> Show unchanged details</label>
+      <button class="btn" type="submit">Compare</button>
+    </div>
+  </form>
+  {% if diff %}
+  <div class="form-row mt">
+    <a class="btn secondary" href="/courses/{{ code | pathseg }}/diff.md?a={{ a }}&b={{ b }}{{ '&all=1' if show_all }}">Download .md</a>
+    <button class="btn secondary" type="button" id="copy-md">Copy as Markdown</button>
+    <span class="hint" id="copy-status"></span>
+  </div>
+  {% endif %}
+</div>
+
+{% if error %}
+  <div class="card card-fail">
+    <h2>Cannot build this diff</h2>
+    <p class="m0">{{ error }}</p>
+  </div>
+{% elif diff %}
+  {% set changed = diff.fields | selectattr('changed') | list %}
+  {% for n in scope_notes or [] %}
+  <div class="flash scope-note" role="status">Snapshot {{ n.side }} is scope-narrowed ({{ n.note }}), so the course lists may differ: this course or its assessments may be missing on one side only because they are outside that scope.</div>
+  {% endfor %}
+  {% if diff.sides_reversed %}
+  <div class="card card-warn">
+    <h2>These sides are the wrong way round</h2>
+    <p class="m0">Snapshot <b>A</b> ({{ diff.a.label }}) is the <b>later</b> of the two, but every mark below reads A as OLD and B as NEW — so struck-out red text was in fact <em>added</em> and green text was <em>removed</em>. <a href="/courses/{{ code | pathseg }}/diff?a={{ b }}&b={{ a }}{{ '&all=1' if show_all }}">Swap the sides</a> to read it in the direction the labels claim.</p>
+  </div>
+  {% endif %}
+  {% if (diff.a.programme or diff.b.programme) and not diff.same_programme %}
+  <p class="hint"><span class="chip warn">different programmes</span> These snapshots are of different programmes ({{ diff.a.programme or '—' }} vs {{ diff.b.programme or '—' }}). The course is compared by its code all the same.</p>
+  {% endif %}
+  {% for side, s in (("A", diff.a), ("B", diff.b)) %}{% if s.duplicate_code %}
+  <div class="flash scope-note" role="status">Snapshot {{ side }} holds more than one course with the code <code>{{ code }}</code>. Only the first one is compared here; the others are not shown.</div>
+  {% endif %}{% endfor %}
+  <div class="card">
+    <h2>Snapshots</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th></th><th>{{ diff.a.label }}{% if diff.a.demo %} {% include "_demo_badge.html" %}{% endif %}</th><th>{{ diff.b.label }}{% if diff.b.demo %} {% include "_demo_badge.html" %}{% endif %}</th></tr></thead>
+      <tbody>
+        <tr><td>Snapshot</td><td><a href="/dumps/{{ diff.a.snapshot_id }}"><code>{{ diff.a.snapshot_id }}</code></a></td><td><a href="/dumps/{{ diff.b.snapshot_id }}"><code>{{ diff.b.snapshot_id }}</code></a></td></tr>
+        <tr><td>When</td><td>{{ diff.a.when | ts }}</td><td>{{ diff.b.when | ts }}</td></tr>
+        <tr><td>Year / curriculum</td><td>{{ diff.a.year or '—' }}</td><td>{{ diff.b.year or '—' }}</td></tr>
+        <tr><td>Programme</td><td>{{ diff.a.programme or '—' }}</td><td>{{ diff.b.programme or '—' }}</td></tr>
+        <tr><td>Present</td>
+          <td>{% if diff.a.present %}<span class="chip pass">yes</span> <span class="faint">#{{ diff.a.course_id }}</span>{% else %}<span class="chip fail">missing</span>{% endif %}</td>
+          <td>{% if diff.b.present %}<span class="chip pass">yes</span> <span class="faint">#{{ diff.b.course_id }}</span>{% else %}<span class="chip fail">missing</span>{% endif %}</td></tr>
+      </tbody>
+    </table></div>
+    {% if not diff.a.present or not diff.b.present %}
+      <p class="hint">Course <code>{{ code }}</code> is missing from one side — values below read as added/removed against the side that has it.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>{{ 'All details' if show_all else 'Changed details' }} <span class="faint nocaps">({{ changed | length }} changed)</span></h2>
+    {% set rows = diff.fields if show_all else changed %}
+    {% if rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th class="w26">Detail</th><th>{{ diff.a.label }}</th><th>{{ diff.b.label }}</th></tr></thead>
+      <tbody>
+        {% for f in rows %}
+        <tr class="{{ 'diff-changed' if f.changed }}">
+          <td>{{ f.name }}<br><span class="faint"><code>{{ f.field_key }}</code></span>{% if f.changed and f.whitespace_only %}<br><span class="faint">spaces or line breaks only</span>{% endif %}</td>
+          <td class="diff-old pre-wrap">{{ diff_cell(f.a_tokens, f.diff_truncated, f.a_goals) }}</td>
+          <td class="diff-new pre-wrap">{{ diff_cell(f.b_tokens, f.diff_truncated, f.b_goals) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      <div class="empty"><p>No changes between these two snapshots.</p></div>
+    {% endif %}
+    {% if diff.added_fields %}<p class="hint">Added details (B only): {% for c in diff.added_fields %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+    {% if diff.removed_fields %}<p class="hint">Removed details (A only): {% for c in diff.removed_fields %}<code>{{ c }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+
+  {% set cpl = diff.ilo_coupling or {} %}
+  {% set cpl_all = cpl.rows or [] %}
+  {% set cpl_rows = cpl_all if show_all else (cpl_all | rejectattr('status', 'equalto', 'same') | list) %}
+  {% set cpl_hidden = cpl_all | length - cpl_rows | length %}
+  <div class="card">
+    <h2>Course goals → programme ILOs
+      <span class="faint nocaps">({{ cpl.counts.changed or 0 }} course ILOs with changed connections, {{ cpl.counts.added or 0 }} added, {{ cpl.counts.removed or 0 }} removed{% if cpl.reworded %}; {{ cpl.reworded }} keep a connection to a programme ILO whose wording changed{% endif %})</span></h2>
+    {% if cpl_all %}
+    <p class="hint">Which programme ILO each course ILO is connected to, with the wording of both the course ILO and each ILO. ILOs pair across years by their code within the programme's own curriculum — <span class="ilo-pill del">struck red</span> was connected in {{ diff.a.label }} only, <span class="ilo-pill ins">green</span> in {{ diff.b.label }} only, plain grey in both.</p>
+    {% if cpl_rows %}
+    <div class="table-wrap"><table>
+      <thead><tr><th class="w20">Course goal</th><th>{{ diff.a.label }}</th><th>{{ diff.b.label }}</th></tr></thead>
+      <tbody>
+        {% for r in cpl_all if r in cpl_rows %}
+        {% set texts = [r.a_text, r.b_text] | select | list | unique | list %}
+        {% set shared_text = texts[0] if texts | length == 1 else '' %}
+        <tr class="{{ 'diff-changed' if r.status != 'same' }}">
+          <td>
+            <span class="goal-label plain">{{ r.goal }}</span>
+            {% if r.status == 'added' %}<span class="chip pass">added goal</span>
+            {% elif r.status == 'removed' %}<span class="chip fail">removed goal</span>
+            {% elif r.status == 'changed' %}<span class="chip warn">connection changed</span>{% endif %}
+            {% if shared_text %}<p class="goal-desc">{{ shared_text }}</p>
+            {% elif texts | length > 1 %}<p class="goal-desc faint">Wording differs between the two snapshots — each column shows its own.</p>
+            {% else %}<p class="goal-desc faint">No wording for this goal in these snapshots.</p>{% endif %}
+          </td>
+          {% for side in ['a', 'b'] %}
+          <td class="{{ 'diff-old' if side == 'a' else 'diff-new' }}">
+            {% if not (r.in_a if side == 'a' else r.in_b) %}
+              <span class="faint">goal not in this snapshot</span>
+            {% else %}
+              {% set gtext = r.a_text if side == 'a' else r.b_text %}
+              {% if gtext and not shared_text %}<p class="goal-desc side">{{ gtext }}</p>{% endif %}
+              {% set shown = r.ilos | rejectattr('op', 'equalto', 'ins' if side == 'a' else 'del') | list %}
+              {% if shown %}
+                <ul class="ilo-list">
+                  {% for e in shown %}
+                    {% set etext = (e.text_a if side == 'a' else e.text_b) or e.text %}
+                    {% set ecur = (e.curriculum_a if side == 'a' else e.curriculum_b) or e.curriculum %}
+                    <li class="ilo-entry {{ 'opaque' if e.opaque else e.op }}">
+                      <span class="ilo-pill {{ 'opaque' if e.opaque else e.op }}{{ ' foreign' if e.foreign }}"{% if ecur %} title="{{ ecur }}"{% endif %}>{{ e.abbr }}{% if e.foreign %} ↗{% endif %}</span>
+                      <span class="ilo-desc">{% if e.opaque %}unresolved ILO id — not in this dump, so it cannot be compared across years{% elif etext %}{{ etext }}{% else %}<span class="faint">no wording for this ILO in this snapshot</span>{% endif %}{% if e.foreign and ecur %} <span class="ilo-cur">({{ ecur }})</span>{% endif %}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <span class="chip fail">not connected to any ILO</span>
+              {% endif %}
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+      <div class="empty"><p>No course ILO changed its programme ILO connections between these two snapshots.</p></div>
+    {% endif %}
+    {% if cpl_hidden %}<p class="hint"><b>{{ cpl_hidden }}</b> course ILO{{ '' if cpl_hidden == 1 else 's' }} with identical connections in both snapshots {{ 'is' if cpl_hidden == 1 else 'are' }} hidden here — <a href="/courses/{{ code | pathseg }}/diff?a={{ a }}&b={{ b }}&all=1">show unchanged course ILOs</a> (or tick “Show unchanged details” above).</p>{% endif %}
+    {% if cpl.any_opaque %}<p class="hint">Pills marked <span class="ilo-pill opaque">?</span> point at an ILO id this dump does not hold, so their connection is shown as-is and is <b>not</b> compared across years.</p>{% endif %}
+    <p class="hint">A pill marked ↗ belongs to <b>another programme's</b> curriculum (a dump ingests shared courses' curricula too); its curriculum is named beside it. It is never counted as one of this programme's ILOs.</p>
+    {% else %}
+      <div class="empty"><p>No course ILO to programme ILO connection to compare (no course ILOs, or no ILO framework in these snapshots).</p></div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Assessments</h2>
+    {% if diff.assessments_diff %}
+      {% for entry in diff.assessments_diff %}
+      <div class="rule-card mb12">
+        <div class="rule-head">
+          <span class="chip {{ 'pass' if entry.status == 'added' else 'fail' if entry.status == 'removed' else 'warn' }}">{{ entry.status }}</span>
+          <h3>{{ entry.name }}</h3>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Property</th><th>{{ diff.a.label }}</th><th>{{ diff.b.label }}</th></tr></thead>
+          <tbody>
+            {% for f in entry.fields %}
+            <tr class="{{ 'diff-changed' if f.changed }}">
+              <td>{{ f.field }}{% if f.changed and f.whitespace_only %}<br><span class="faint">spaces or line breaks only</span>{% endif %}</td>
+              <td class="diff-old pre-wrap">{{ diff_cell(f.a_tokens, f.diff_truncated, f.a_goals) }}</td>
+              <td class="diff-new pre-wrap">{{ diff_cell(f.b_tokens, f.diff_truncated, f.b_goals) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty"><p>No assessment changes.</p></div>
+    {% endif %}
+  </div>
+
+  <textarea id="md-source" class="is-hidden" aria-hidden="true">{{ markdown }}</textarea>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('course-diff.js') }}" defer></script>
+{% endblock %}
